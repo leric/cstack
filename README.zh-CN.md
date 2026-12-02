@@ -37,7 +37,7 @@
 | 范围蔓延与产品模型混乱 | **Product Specification（产品行为规格）**：在写代码前明确目标工作流、人/软件/Agent 职责边界、按需加载的界面双场景（**`interactive-ux` 好不好用** + **`visual-design` 好不好看/反样式 Slop**）、具体验收场景、原案覆盖表（`Solution Coverage`）与显式 `Out of Scope` 拒绝清单。 | **`/cs-spec`** |
 | 结构复杂度不断复利 | **CMP Build（上下文成本驱动构造）**：以普适 CMP 内核搭配按需加载的领域架构 Case（后端 **Clean Architecture**、前端 **Frontend Architecture**，以及全栈任务的 **Cross-Boundary Seam** 跨端接缝规则），仅在存在未决 *What-level* 分歧时门控暂停，其余情况直接在对话内规划并完成由内向外的编码与验证。 | **`/cs-build`** |
 | 知识闭环断裂与分支内架构漂移 | **Reflective Bootstrapping（热轨迹诊断与重构）**：任务刚结束趁执行轨迹尚热，检测架构摩擦（`Missing Path`、`Boundary Bypass`、`Unowned Capability`），起草并在授权后就地执行重构方案，完成人机双向认知同步，并将热现场线索写入 Change 文件第 4 节（不提前污染主干文档）。 | **`/cs-reflect`** |
-| 知识库只增不减与文档腐化 | **Diff-Verified Knowledge Governance（局部 GC 与收口）**：合入主干前后无状态运行，对照最终 `git diff` 严格在本次触碰切片内执行 **`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`**（外加需确认的 `REMIND` 提醒），分流延后重构项并清理使命完成的 Change 文件。 | **`/cs-merge`** |
+| 知识库只增不减与文档腐化 | **Diff-Verified Knowledge Governance（局部 GC 与收口）**：合入主干前后无状态运行，对照最终 `git diff` 严格在本次触碰切片内执行 **`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`**（外加需确认的 `REMIND` 提醒），分流延后重构项并将已完成的 Change 文件标为 `merged`、移出 `index.md`（保留为按日期排序的历史决策记录）。 | **`/cs-merge`** |
 
 ---
 
@@ -45,7 +45,7 @@
 
 1. **理解现实、设计产品、构造软件各司其职** —— 忠实建模业务现状（`Explore`）、创造性设计新工作方式与体验（`Spec`）与构造可持续演进的软件（`Build`）是三种不同的认知活动，混为一谈只会产生浑浊的抽象。
 2. **知识保存在最适合表达它的载体中** —— 代码、类型、接口、测试以及语义注释是软件结构的第一载体。`/cs-build` 在对话中做决策导向的结构规划并直通开发，不制造用完即废的设计文档；一旦某条自然语言防呆提示已被重构内化进代码或测试，就应在知识库中及时剪枝退场。
-3. **严格 Delta + Merge 与局部垃圾回收（Local GC）** —— 进行中的变更集中在单个自包含文件 `.cstack/changes/<change-id>.md`；`/cs-reflect` 趁轨迹还热固化重构方案与知识信号，`/cs-merge` 在合入时原子化地治理主干 Living Knowledge 并默认删除已完成的 Change 文件，防止历史文档堆积成新的搜索噪音。
+3. **严格 Delta + Merge 与局部垃圾回收（Local GC）** —— 进行中的变更集中在带日期前缀的单个自包含文件 `.cstack/changes/YYYYMMDD-<change-slug>.md`；`/cs-reflect` 趁轨迹还热固化重构方案与知识信号，`/cs-merge` 在合入时原子化地治理主干 Living Knowledge，将已完成的 Change 标为 `merged` 并从 `.cstack/index.md` 移除——既保留完整的历史决策记录，又不污染后续活跃上下文。
 4. **人类审阅既是治理，也是双向认知同步** —— AI 负责代码库侦察、结构化追问、方案对比、摩擦捕捉与局部 GC 提案；人类掌握未决的 *What-level* 决策权，并通过审阅把外包执行中产生的实践认知真正收回到自己脑中。
 
 ---
@@ -68,11 +68,11 @@ npx skills add leric/cstack
 
 | Skill | 什么时候用 | 产出什么 |
 | :--- | :--- | :--- |
-| **`/cs-explore`** | 需求模糊、进入陌生业务领域、存量系统重构，或用户直接丢来一个解决方案时 | 代码查证 + 按依赖顺序的前沿追问 + 具体实例验证 → 实时写入 `.cstack/changes/<change-id>.md` 第 1–2 节（问题、原案 `PS-*`、领域增量） |
+| **`/cs-explore`** | 需求模糊、进入陌生业务领域、存量系统重构，或用户直接丢来一个解决方案时 | 代码查证 + 按依赖顺序的前沿追问 + 具体实例验证 → 实时写入 `.cstack/changes/YYYYMMDD-<change-slug>.md` 第 1–2 节（问题、原案 `PS-*`、领域增量） |
 | **`/cs-spec`** | 准备设计产品工作方式与视觉基调（或直接处理小型 Brownfield 增量需求） | 产品模型、角色职责分工、按需加载的 `interactive-ux` / `visual-design` 规格、`PS-*` 覆盖表（`Solution Coverage`）与 `Out of Scope` 护栏 → 写入同一 Change 文件第 3 节*（大方案按需升级为多切片目录）* |
 | **`/cs-build`** | 准备开展非平凡软件构造与验证 | 在对话中输出 Quick 或 Full 级 CMP 计划（按需加载 `clean-architecture`、`frontend-architecture` 或双端全栈接缝规则）→ 仅在存在未决 *What-level* 分歧时暂停等拍板，无门控则直接由内向外编码并验证 |
 | **`/cs-reflect`** | 完成一次非平凡开发后立刻运行（趁一线执行轨迹还在上下文中） | 检测 `Missing Path` / `Boundary Bypass` / `Unowned Capability` 并给出 `[R-*]` 重构方案，经你授权就地执行重构（或标为 `defer-to-followup` 防止 PR 蔓延），同步实践新知并将易失的热轨迹线索写入 Change 文件第 4 节 |
-| **`/cs-merge`** | 准备合入或刚合入主干时（支持换用全新 Agent 会话无状态调用） | 对照最终 `git diff`，在触碰切片内对 Living Knowledge 执行 **`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`** 局部 GC（非失效的冗余路由先提 `REMIND` 提醒确认），分流延后重构/暂存议题，更新 `index.md` 并清理已完成 Change 产物 |
+| **`/cs-merge`** | 准备合入或刚合入主干时（支持换用全新 Agent 会话无状态调用） | 对照最终 `git diff`，在触碰切片内对 Living Knowledge 执行 **`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`** 局部 GC（非失效的冗余路由先提 `REMIND` 提醒确认），分流延后重构/暂存议题，更新 `index.md` 并收口 Change 产物（标为 `merged` 并保留历史文件） |
 
 ---
 
@@ -83,7 +83,7 @@ npx skills add leric/cstack
    /cs-explore 客户希望用户选择设备类型后，系统自动推荐适用标准并直接生成评估任务。
    ```
    - Agent 会先读 `.cstack/index.md` 和代码库自行查证事实，不拿代码能回答的问题打扰你。
-   - 忠实捕获原始提案（`PS-1`），通过具体场景与反例分轮追问（每题附推荐答案），并实时更新 `.cstack/changes/<change-id>.md`。
+   - 忠实捕获原始提案（`PS-1`），通过具体场景与反例分轮追问（每题附推荐答案），并实时更新 `.cstack/changes/YYYYMMDD-<change-slug>.md`（如 `20261202-auto-recommend-standards.md`）。
 
 2. **设计产品行为规格（`/cs-spec`）**
    ```text
@@ -112,7 +112,7 @@ npx skills add leric/cstack
    /cs-merge
    ```
    - 在合入主干前后运行（即便隔了几天、换了一个全新的会话也完全无状态可用）。
-   - 将 Change 文件与最终 `git diff` 交叉核验，在本次触碰的 Living Knowledge 切片内执行 **`ADD`（补充）**、**`RESOLVE`（消歧）**、**`COMPRESS`（收敛）** 与 **`PRUNE`（剪枝：失效、矛盾或已被代码内化的规则）**，对其他未使用文档/过粗索引先给出 `REMIND` 提醒经你确认后再改；同时确认延后重构项的去向，更新 `index.md` 并默认删除使命完成的 Change 文件（历史留存于 Git）。
+   - 将 Change 文件与最终 `git diff` 交叉核验，在本次触碰的 Living Knowledge 切片内执行 **`ADD`（补充）**、**`RESOLVE`（消歧）**、**`COMPRESS`（收敛）** 与 **`PRUNE`（剪枝：失效、矛盾或已被代码内化的规则）**，对其他未使用文档/过粗索引先给出 `REMIND` 提醒经你确认后再改；同时确认延后重构项的去向，将 Change 标为 `merged` 并移出 `index.md`（默认保留带日期前缀的历史文件）。
 
 ---
 
@@ -133,13 +133,13 @@ npx skills add leric/cstack
 
 ```text
 .cstack/
-├── index.md                    # 登记你现有的 Living Knowledge 路径（结构不限）与活跃变更
+├── index.md                             # 登记你现有的 Living Knowledge 路径（结构不限）与活跃变更
 ├── changes/
-│   ├── <change-id>.md          # 默认：单文件承载在途 Explore + Spec + Reflection（/cs-merge 后默认删除）
-│   └── <topic-id>/             # 可选（仅当 /cs-spec 发现方案过大时按需升级）
-│       ├── overview.md         #   共享第 1–2 节、PS-*/DT-* 总账与薄 Slice Map
-│       └── 01-<slice-id>.md    #   按需展开的当前切片 Spec + 第 4 节（合入后即删）
-└── friction.log                # 可选旁路摩擦日志（由 /cs-reflect 提炼消费，在收口时清理）
+│   ├── YYYYMMDD-<change-slug>.md        # 默认：带创建日期前缀的单文件，如 20261202-auto-recommend-standards.md（/cs-merge 后标为 merged 并移出 index.md，文件保留）
+│   └── YYYYMMDD-<topic-slug>/           # 可选（仅当 /cs-spec 发现方案过大时按需升级），如 20261202-billing-overhaul/
+│       ├── overview.md                  #   共享第 1–2 节、PS-*/DT-* 总账与薄 Slice Map
+│       └── 01-<slice-slug>.md           #   按需展开的当前切片 Spec + 第 4 节，如 01-invoice-lifecycle.md（合入后标为 merged 并保留）
+└── friction.log                         # 可选旁路摩擦日志（由 /cs-reflect 提炼消费，在收口时清理）
 ```
 
 项目原本的 `docs/`、`GLOSSARY.md`、`DESIGN.md`、前后端 `architecture-map` 或 ADR 放哪都可以，只需在 `.cstack/index.md` 里登记路径即可。

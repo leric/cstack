@@ -17,8 +17,8 @@ Understand the real-world problem and business domain faithfully **before** desi
 - **Routing Index (`index`)**: Always check `.cstack/index.md` first (or a custom index path referenced by the repository). The index is a thin **Context Routing Index** listing:
   1. Where **Living Knowledge** lives (user-defined structure — `docs/`, `GLOSSARY.md`, ADRs, code comments, etc. Never force a rigid directory layout on Living Knowledge).
   2. The **Changes directory** path (default: `.cstack/changes/`).
-  3. **Active Changes** and their status (`exploring` | `speccing` | `ready-to-build` | `reflected`; removed once settled by `/cs-merge`).
-- **Single-File Change (`<changes-dir>/<change-id>.md`)**: Store ALL in-flight exploration, product specification, and post-coding reflection clues for a single change inside **one Markdown file** (Sections 1–4).
+  3. **Active Changes** and their status (`exploring` | `speccing` | `ready-to-build` | `reflected`; removed from `Active Changes` once settled by `/cs-merge`, while the dated Change file is retained in `<changes-dir>/` as a historical decision log with `Status: merged`).
+- **Single-File Change (`<changes-dir>/YYYYMMDD-<change-slug>.md`)**: Store ALL in-flight exploration, product specification, and post-coding reflection clues for a single change inside **one Markdown file** (Sections 1–4), prefixed with its creation date (`YYYYMMDD-`) so historical Change logs stay chronologically ordered. Do **not** scan retained `Status: merged` files in `<changes-dir>/` as current truth—rely on `index` for `Living Knowledge` and `Active Changes` (consult historical Change files only when explicitly investigating past decision rationale).
 - **Lazy Bootstrap**: If `.cstack/index.md` does not exist yet (Greenfield or first use), create a minimal `.cstack/index.md` on first write using this skeleton—do not scaffold extra directories or empty template docs:
   ```markdown
   # Knowledge Index
@@ -36,13 +36,13 @@ Understand the real-world problem and business domain faithfully **before** desi
 
 #### 2. Strict Delta + Merge Discipline
 - **Living Knowledge = Current Realized Reality**: Describes what is currently true about the domain, product behavior, and system. Users may directly edit Living Knowledge at any time to fix inaccurate descriptions of current reality.
-- **Change Knowledge = In-Flight Delta**: Never write unimplemented plans, speculative domain changes, or future behaviors into Living Knowledge during `Explore` or `Spec`. Keep all change-driven deltas inside `<changes-dir>/<change-id>.md` until implementation completes, `/cs-reflect` captures execution-trace signals, and `/cs-merge` settles realized truth into Living Knowledge.
+- **Change Knowledge = In-Flight Delta**: Never write unimplemented plans, speculative domain changes, or future behaviors into Living Knowledge during `Explore` or `Spec`. Keep all change-driven deltas inside `<changes-dir>/YYYYMMDD-<change-slug>.md` until implementation completes, `/cs-reflect` captures execution-trace signals, and `/cs-merge` settles realized truth into Living Knowledge.
 
 #### 3. Frontier Grilling & Human Authority Protocol
 - **Facts First (Never Ask What Code/Docs Already Know)**: Before questioning the user, read `index`, relevant Living Knowledge, and the codebase (preferring `cstack-explorer` for broad searches so raw search noise stays out of the main context window). Only ask the user questions that require human business judgment, domain truth, or product choice.
 - **Design Tree + Frontier Rounds**: Model unresolved questions as a dependency tree. In each round, ask **only the current frontier** (questions whose upstream prerequisites are already settled—never ask downstream questions that depend on unanswered upstream choices).
 - **Recommended Answers + Anti-Rubber-Stamping**: Number every question and give a concise **Recommended Answer** with brief reasoning. On high-impact or hard-to-reverse decisions, explicitly surface trade-offs and concrete counterexamples so the user engages critically instead of rubber-stamping `"agreed"`.
-- **Inline Continuous Persistence**: Update `<changes-dir>/<change-id>.md` **immediately as facts and decisions crystallize** after each round—never wait until the end of the session to summarize from memory.
+- **Inline Continuous Persistence**: Update `<changes-dir>/YYYYMMDD-<change-slug>.md` **immediately as facts and decisions crystallize** after each round—never wait until the end of the session to summarize from memory.
 - **Explicit Confirmation Gate**: Never silently promote an unconfirmed assumption into a confirmed fact, and never auto-advance to the next stage without explicit user confirmation of shared understanding.
 
 ---
@@ -54,8 +54,8 @@ Understand the real-world problem and business domain faithfully **before** desi
 2. Read relevant **Living Knowledge** referenced by `index` (domain terms, existing behaviors, architecture pointers).
 3. If exploring inside an existing codebase, dispatch `cstack-explorer` (or targeted read-only searches) to gather facts already answerable from code and docs so you never waste user time on codebase-answerable questions.
 4. Determine the active change file:
-   - If resuming an existing change, open `<changes-dir>/<change-id>.md` (or `<changes-dir>/<topic-id>/overview.md` if re-entering a multi-slice topic).
-   - Otherwise, choose a concise kebab-case `<change-id>`, create `<changes-dir>/<change-id>.md` with `Status: exploring`, and register it under `Active Changes` in `index`.
+   - If resuming an existing change, open `<changes-dir>/YYYYMMDD-<change-slug>.md` (or `<changes-dir>/YYYYMMDD-<topic-slug>/overview.md` if re-entering a multi-slice topic).
+   - Otherwise, choose a concise descriptive kebab-case `<change-slug>`, prefix it with today's date (`YYYYMMDD-`, e.g. `20261202-auto-recommend-standards.md`), create `<changes-dir>/YYYYMMDD-<change-slug>.md` with `Status: exploring`, and register it under `Active Changes` in `index`.
 
 ### Step 2: Capture Input & Respect Proposed Solutions
 When the user presents a problem, request, or ready-made solution:
@@ -76,9 +76,9 @@ Work the unresolved knowledge/decision tree in structured rounds:
    - Prefer *"Suppose `<concrete scenario X>` happens—does rule Y still hold, or is that an exception?"* over abstract philosophical questions.
    - Challenge vague or conflicting terminology immediately against Living Knowledge.
 3. **Update the Change File Inline (Strict Delta)**:
-   - After **every round**, immediately update Sections 1 and 2 of `<changes-dir>/<change-id>.md` with newly confirmed facts, refined domain concepts/rules, and remaining open assumptions.
+   - After **every round**, immediately update Sections 1 and 2 of `<changes-dir>/YYYYMMDD-<change-slug>.md` with newly confirmed facts, refined domain concepts/rules, and remaining open assumptions.
    - Strictly separate **Confirmed Facts** from **Open Questions & Assumptions**—never promote an unconfirmed hypothesis into a domain fact.
-   - **Do NOT edit Living Knowledge directly**; keep all change-driven deltas inside `<changes-dir>/<change-id>.md`.
+   - **Do NOT edit Living Knowledge directly**; keep all change-driven deltas inside `<changes-dir>/YYYYMMDD-<change-slug>.md`.
 
 ### Step 4: Exit Gate & Handoff
 Exploration is sufficient when:
@@ -93,10 +93,10 @@ Present a concise summary of what was confirmed and what remains open, then ask 
 
 ## Change File Structure Owned by Explore (Sections 1 & 2)
 
-Write and maintain Sections 1 and 2 inside `<changes-dir>/<change-id>.md` (preserving downstream Sections 3–4 if re-entering an existing Change):
+Write and maintain Sections 1 and 2 inside `<changes-dir>/YYYYMMDD-<change-slug>.md` (preserving downstream Sections 3–4 if re-entering an existing Change):
 
 ```markdown
-# Change: <change-id>
+# Change: <change-slug>
 
 - **Status**: `exploring`
 - **Related Living Knowledge**: <paths/links from index, or "None (Greenfield)">

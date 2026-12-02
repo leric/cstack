@@ -39,7 +39,7 @@ When we delegate execution to coding agents, **the agent sits where plans meet r
 | Scope creep & muddy product models | **Product Specification**: Defines target workflows, human/software/agent responsibilities, on-demand UI cases (**Interactive UX** for usability + **Visual Design** for 0→1 aesthetics & anti-style-slop), concrete acceptance scenarios, `PS-*` Solution Coverage, and explicit `Out of Scope` guardrails before coding. | **`/cs-spec`** |
 | Compounding structural complexity | **CMP Build**: Pairs the universal CMP kernel with on-demand domain cases (**Clean Architecture** for backend, **Frontend Architecture** for interactive UI, plus **Cross-Boundary Seam** rules for full-stack tasks), gates only unresolved *What-level* decisions, and executes inside-out implementation & verification—with zero disposable design docs. | **`/cs-build`** |
 | Broken learning loop & in-branch structural drift | **Reflective Bootstrapping**: Examines friction in the live execution trace right after coding (`Missing Path`, `Boundary Bypass`, `Unowned Capability`), executes approved refactors, syncs discoveries with the human owner, and records handoff notes into the Change file without prematurely mutating trunk docs. | **`/cs-reflect`** |
-| Knowledge entropy & append-only doc rot | **Diff-Verified Knowledge Governance (Local GC)**: Statelessly reconciles the Change file against the final `git diff` at merge time to curate Living Knowledge via **`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`** (+ confirm-first reminders) strictly within the touched slice, routes deferred refactors, and cleans up retired Change files. | **`/cs-merge`** |
+| Knowledge entropy & append-only doc rot | **Diff-Verified Knowledge Governance (Local GC)**: Statelessly reconciles the Change file against the final `git diff` at merge time to curate Living Knowledge via **`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`** (+ confirm-first reminders) strictly within the touched slice, routes deferred refactors, and closes out completed Change files (unlisting them from `Active Changes` while retaining the dated decision log). | **`/cs-merge`** |
 
 ---
 
@@ -47,7 +47,7 @@ When we delegate execution to coding agents, **the agent sits where plans meet r
 
 1. **Model the domain, design the product, build for modification** — Understanding business reality (`Explore`), creatively designing a better workflow and experience (`Spec`), and constructing evolvable working software (`Build`) are distinct cognitive activities. Mixing them creates muddy abstractions.
 2. **Knowledge belongs where it is best expressed** — Code, types, interfaces, and tests are the primary structural artifacts. `/cs-build` plans structure in conversation rather than generating disposable design docs, and prose guardrails retire once internalized into code or tests.
-3. **Strict Delta + Merge with Local GC** — In-flight changes live in a single self-contained file (`.cstack/changes/<change-id>.md`). `/cs-reflect` captures hot execution-trace signals into the Change file right after coding; `/cs-merge` atomically curates and prunes Living Knowledge when landing, then deletes the completed Change file so dead specs never become search noise.
+3. **Strict Delta + Merge with Local GC** — In-flight changes live in a single date-prefixed self-contained file (`.cstack/changes/YYYYMMDD-<change-slug>.md`). `/cs-reflect` captures hot execution-trace signals into the Change file right after coding; `/cs-merge` atomically curates and prunes Living Knowledge when landing, marks the Change `merged`, and removes it from `.cstack/index.md`—retaining the dated decision log on disk without letting historical specs pollute active context.
 4. **Human review as governance *and* knowledge synchronization** — AI handles codebase reconnaissance, structured grilling, option comparison, friction detection, and touched-slice GC proposals. Humans own unresolved *What-level* decisions—and review is where lessons from delegated practice flow back into human understanding.
 
 ---
@@ -70,11 +70,11 @@ Or copy `skills/` (and optionally `agents/` and `rules/`) directly into your age
 
 | Skill | When to Invoke | What You Get |
 | :--- | :--- | :--- |
-| **`/cs-explore`** | Starting a fuzzy requirement, unfamiliar domain, legacy overhaul, or user-proposed solution | Code-grounded reconnaissance + dependency-ordered frontier grilling + concrete examples → Sections 1–2 of `.cstack/changes/<change-id>.md` (Problem, `PS-*` proposals, Domain Delta) |
+| **`/cs-explore`** | Starting a fuzzy requirement, unfamiliar domain, legacy overhaul, or user-proposed solution | Code-grounded reconnaissance + dependency-ordered frontier grilling + concrete examples → Sections 1–2 of `.cstack/changes/YYYYMMDD-<change-slug>.md` (Problem, `PS-*` proposals, Domain Delta) |
 | **`/cs-spec`** | Ready to design how the product should work or look (or handling a small Brownfield feature directly) | Product model, role division, on-demand `interactive-ux` / `visual-design` specs, `PS-*` Solution Coverage, and `Out of Scope` guardrails → Section 3 of the same Change file *(upgrades on demand to a multi-slice directory if too big for one build)* |
 | **`/cs-build`** | Ready to architect, implement & verify non-trivial code | Conversational Quick or Full CMP plan using on-demand domain cases (`clean-architecture`, `frontend-architecture`, or both with Cross-Boundary Seam) → pauses **only** on unresolved *What-level* gates, otherwise builds & verifies inside-out directly |
 | **`/cs-reflect`** | Immediately after finishing a non-trivial implementation (while the live trace is still in context) | CMP friction diagnosis (`Missing Path` / `Boundary Bypass` / `Unowned Capability`) + `[R-*]` Refactor Proposals (executed in-branch once you approve, or deferred) + human sync + Section 4 (`Reflection & Merge Handoff`) written to the Change file |
-| **`/cs-merge`** | When ready to merge / land the change (works statelessly even in a fresh session) | Diff-verified Touched-Slice Local GC (`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE` + confirm-first advisories) on Living Knowledge, explicit routing for any deferred refactors/topics, and cleanup of the completed Change artifact |
+| **`/cs-merge`** | When ready to merge / land the change (works statelessly even in a fresh session) | Diff-verified Touched-Slice Local GC (`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE` + confirm-first advisories) on Living Knowledge, explicit routing for any deferred refactors/topics, and lifecycle closeout (unlisted from `index.md`, retained as a dated decision log) |
 
 ---
 
@@ -86,7 +86,7 @@ Or copy `skills/` (and optionally `agents/` and `rules/`) directly into your age
    when they pick an equipment type and generate assessment tasks.
    ```
    - Checks `.cstack/index.md` and your codebase first so it never asks facts it can look up.
-   - Captures the original proposal (`PS-1`) faithfully without dismissing it, grills you in short dependency-ordered rounds with recommended answers, and updates `.cstack/changes/<change-id>.md` inline.
+   - Captures the original proposal (`PS-1`) faithfully without dismissing it, grills you in short dependency-ordered rounds with recommended answers, and updates `.cstack/changes/YYYYMMDD-<change-slug>.md` (e.g. `20261202-auto-recommend-standards.md`) inline.
 
 2. **Design the product behavior (`/cs-spec`)**
    ```text
@@ -114,7 +114,7 @@ Or copy `skills/` (and optionally `agents/` and `rules/`) directly into your age
    /cs-merge
    ```
    - Run before or upon landing the PR—even days later in a fresh agent session.
-   - Cross-checks the Change file against the final `git diff`, proposes **`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`** (plus confirm-first reminders for unused/coarse-routed docs) strictly within the touched Living Knowledge slice, routes any deferred refactors so nothing is lost, updates `.cstack/index.md`, and deletes the retired Change file.
+   - Cross-checks the Change file against the final `git diff`, proposes **`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`** (plus confirm-first reminders for unused/coarse-routed docs) strictly within the touched Living Knowledge slice, routes any deferred refactors so nothing is lost, removes the Change from `Active Changes` in `.cstack/index.md`, and marks the Change file `merged` while retaining it as chronological history.
 
 ---
 
@@ -135,13 +135,13 @@ You do **not** have to run all five skills every time:
 
 ```text
 .cstack/
-├── index.md                    # Thin map to your Living Knowledge (any layout) + Active Changes
+├── index.md                             # Thin map to your Living Knowledge (any layout) + Active Changes
 ├── changes/
-│   ├── <change-id>.md          # Default: single in-flight file (Explore + Spec + Reflection; deleted on /cs-merge)
-│   └── <topic-id>/             # Optional (upgraded on demand by /cs-spec for oversized solutions)
-│       ├── overview.md         #   Shared Sections 1–2, master PS-*/DT-* ledger & thin Slice Map
-│       └── 01-<slice-id>.md    #   Active just-in-time slice spec + Section 4 (deleted once merged)
-└── friction.log                # Optional side-band log (consumed by /cs-reflect, cleared on closeout)
+│   ├── YYYYMMDD-<change-slug>.md        # Default: single dated file, e.g. 20261202-auto-recommend-standards.md (retained as merged history, unlisted from index.md)
+│   └── YYYYMMDD-<topic-slug>/           # Optional (upgraded on demand by /cs-spec), e.g. 20261202-billing-overhaul/
+│       ├── overview.md                  #   Shared Sections 1–2, master PS-*/DT-* ledger & thin Slice Map
+│       └── 01-<slice-slug>.md           #   Active just-in-time slice spec + Section 4, e.g. 01-invoice-lifecycle.md (retained once merged)
+└── friction.log                         # Optional side-band log (consumed by /cs-reflect, cleared on closeout)
 ```
 
 Your existing `docs/`, `GLOSSARY.md`, `DESIGN.md`, backend/frontend `architecture-map` files, or ADRs stay wherever you want—just register them in `.cstack/index.md`.

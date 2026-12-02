@@ -5,7 +5,7 @@
 ## Strict Scope: Touched Knowledge Slice Only
 
 Determine the Touched Knowledge Slice from:
-1. Header `Related Living Knowledge` of the active Change file (`<changes-dir>/<change-id>.md`, or slice file plus `overview.md` for a multi-slice topic);
+1. Header `Related Living Knowledge` of the active Change file (`<changes-dir>/YYYYMMDD-<change-slug>.md`, or slice file plus `overview.md` for a multi-slice topic);
 2. `Section 4.2 (Touched Knowledge Slice)` and `Section 4.3 (Trace Clues)` recorded by `/cs-reflect`;
 3. Registered `.cstack/index.md` entries that cover the realized domain concepts (Section 2, or the realized subset of `overview.md`), product behaviors (Section 3), or architectural modules touched by the final `git diff`.
 
@@ -25,7 +25,7 @@ Read **only** those files/sections. Never scan untouched Living Knowledge direct
 **Anti-Slop Guardrails (`P1: Knowledge belongs where it is best expressed`)**:
 - **Never restate code**: Do not document function signatures, class fields, file-by-file diffs, or control flow already readable from code and types.
 - **Write current state, not history**: Integrate facts directly into the canonical prose/table as present-tense truth. Never append dated changelog blurbs (*"In PR #42 we changed X to Y"*—that belongs to `git log`).
-- **Bootstrap lazily on Greenfield**: If `.cstack/index.md` has no suitable Living Knowledge target yet and a durable domain/behavior truth must survive Change file deletion, propose creating **one** minimal user-named file (e.g., `docs/domain.md` or `GLOSSARY.md`) and registering it in `.cstack/index.md`—never scaffold empty doc trees.
+- **Bootstrap lazily on Greenfield**: If `.cstack/index.md` has no suitable Living Knowledge target yet and a durable domain/behavior truth must be promoted out of the Change log, propose creating **one** minimal user-named file (e.g., `docs/domain.md` or `GLOSSARY.md`) and registering it in `.cstack/index.md`—never scaffold empty doc trees.
 
 ---
 

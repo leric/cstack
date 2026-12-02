@@ -21,7 +21,7 @@ cstack 不试图取代 Coding Agent，也不重新实现通用的编码、测试
 - **Spec：** 根据产品目标创造性地设计软件系统的职责、工作方式与预期行为。
 - **Build：** 运用 CMP 与按需加载的领域架构最佳实践 Case，在对话中完成软件结构规划、门控未决 *What-level* 决策，并直通执行由内向外的编码与验证。
 - **Reflect：** 在编码刚完成、一线轨迹尚热时诊断结构摩擦、按授权就地执行重构、同步实践新知，并将热现场信号固化进 Change 文件（不直接污染主干知识库）。
-- **Merge：** 在合入主干前后无状态核验最终代码差异，严格在触碰切片内对 Living Knowledge 执行增删改收敛（局部 GC），分流延后重构项并收口清理已完成 Change 文件。
+- **Merge：** 在合入主干前后无状态核验最终代码差异，严格在触碰切片内对 Living Knowledge 执行增删改收敛（局部 GC），分流延后重构项并收口已完成 Change 文件（标为 `merged` 并移出 `index.md`，保留带日期前缀的历史记录）。
 
 五项能力组成一个可以往复迭代的工程系统，而不是僵硬死板的单向流水线。
 
@@ -136,7 +136,7 @@ Agent 应主动识别未知知识和隐性假设。
 从 Greenfield 到 Brownfield，软件和产品知识始终处于持续修改过程中：
 
 - 所有围绕在途变更产生的探索、规格、重构提案与热轨迹信号都隔离在单次 Change 文件中（合入前绝不提前污染 Living Knowledge）。
-- 合入主干时对照最终代码执行局部垃圾回收（`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`），防止知识库无限膨胀，并在收口后清理使命完成的 Change 文件以消除搜索噪音。
+- 合入主干时对照最终代码执行局部垃圾回收（`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`），防止知识库无限膨胀，并将已完成的 Change 文件标为 `merged` 移出 `index.md`（保留为按日期排序的历史决策记录，且常规任务不扫描历史 Change 文件以消除搜索噪音）。
 - 同时始终允许用户直接手工编辑 Living Knowledge 以即时修正对现状的错误描述。
 
 ### P6. Skills are modular and iterative, not a rigid pipeline
@@ -192,7 +192,7 @@ Agent 应尽可能自行完成信息搜索、分析、归纳、一致性核验�
 - **SPEC-03 Behavior, UX & Visual Specification + Out of Scope：** 明确外部可观测功能行为、业务规则、状态转换、异常情况与验收条件；针对前端界面提供两个正交的按需加载场景——**`interactive-ux`（好不好用）** 在所有界面功能中审视空间连续性、乐观反馈/撤销体验、渐进式披露、全状态矩阵与跨端接口诉求，**`visual-design`（好不好看）** 仅在 0→1 新产品、视觉改版或品牌展示页中加载以按产品属性校准审美调性与信息密度、锁定四大视觉支柱并建立反样式 Slop 护栏（成熟存量项目日常迭代默认不加载，直接继承 `DESIGN.md` / Token）；同时明确列出 **Out of Scope（显式拒绝清单）**，防止范围膨胀。
 - **SPEC-04 Solution Coverage：** 逐条对照 Explore 阶段记录的客户原案（`PS-*`），明确每一项的处理方式（原样满足 / 替代方案达成动机 / 协商调整或取消 / 明确归入后续切片或 `DT-*` / 尚未解决），绝不静默丢弃重要诉求。
 - **SPEC-05 Product Decisions, HTML Wireframes & Style Tiles：** 对候选方案进行分析和比较；当文字难以表达布局、交互或视觉调性时，用单个可直接打开的临时 HTML 辅助拍板（视觉定调时采用原生 CSS 变量 + 真实业务数据的 Style Tile，杜绝 Bootstrap 模板污染审美；存量交互流采用贴合既有组件语汇的轻量草图），确认后将行为、视觉支柱及理由写回 Change Spec。
-- **SPEC-06 Brownfield Fast-Path：** 对于小规模增量变更，允许直接从 `/cs-spec` 进入并内联完成轻量知识缺口检查；仅当发现深层领域冲突时建议切回 `/cs-explore`。（若设计方案时发现改动超出单次 `/cs-build` 的合理规模，可按需升级为多切片目录 `<topic-id>/` 并按切片即时展开 Spec，详见 6.1。）
+- **SPEC-06 Brownfield Fast-Path：** 对于小规模增量变更，允许直接从 `/cs-spec` 进入并内联完成轻量知识缺口检查；仅当发现深层领域冲突时建议切回 `/cs-explore`。（若设计方案时发现改动超出单次 `/cs-build` 的合理规模，可按需升级为多切片目录 `YYYYMMDD-<topic-slug>/` 并按切片即时展开 Spec，详见 6.1。）
 
 #### 输出知识（写入当前 Change 文件 Section 3）
 
@@ -253,7 +253,7 @@ Reflect 面向的是**分支内的代码结构健康与执行期认知同步**�
 
 ### 5.5 Merge — Diff-Verified Knowledge Governance & Local GC
 
-**目标：在变更准备合入或刚合入主干时，唯一负责将变更映射至 `.cstack/index.md` 中的目标文档，无状态核验最终代码差异，严格在触碰切片内对 Living Knowledge 执行增删改收敛（局部垃圾回收），确认延后重构项去向，并清理已完成使命的 Change 文件。**
+**目标：在变更准备合入或刚合入主干时，唯一负责将变更映射至 `.cstack/index.md` 中的目标文档，无状态核验最终代码差异，严格在触碰切片内对 Living Knowledge 执行增删改收敛（局部垃圾回收），确认延后重构项去向，并将已完成的 Change 文件标为 `merged`、移出活跃索引（保留为历史决策记录）。**
 
 #### 核心设计原则
 
@@ -263,15 +263,15 @@ Reflect 面向的是**分支内的代码结构健康与执行期认知同步**�
 
 #### 核心能力
 
-- **MRG-01 Stateless Target Mapping & Reconciliation：** 仅凭 `.cstack/index.md`、`<changes-dir>/<change-id>.md` 与最终 `git diff` 无状态定位目标文档并完成核验（若用户跳过了 `/cs-reflect`，自动退化为基于 Sections 1–3 + `friction.log` + 最终 Diff 做轻量同步），同时检测期间人类对 Living Knowledge 的直接手工编辑以避免静默覆盖。
+- **MRG-01 Stateless Target Mapping & Reconciliation：** 仅凭 `.cstack/index.md`、`<changes-dir>/YYYYMMDD-<change-slug>.md` 与最终 `git diff` 无状态定位目标文档并完成核验（若用户跳过了 `/cs-reflect`，自动退化为基于 Sections 1–3 + `friction.log` + 最终 Diff 做轻量同步），同时检测期间人类对 Living Knowledge 的直接手工编辑以避免静默覆盖。
 - **MRG-02 Four Governance Actions + Confirm-First Reminders：**
   - **`ADD`（补充）：** 写入已落地的新领域概念、外部产品行为、架构索引路由及非显而易见的 *Why*（严禁复述代码签名与 Diff 流水账）。
   - **`RESOLVE`（消歧）：** 并排列出“现有文档声明 vs. 最终代码/新现实（含人类手工编辑差异）”及代码证据，请人类拍板裁决。
   - **`COMPRESS`（收敛与下沉）：** 当触碰章节积累了 3 条以上零散特例或补丁式说明时，重写为紧凑的当前态规则/表格，并提示可下沉为静态检查或测试的条目。
   - **`PRUNE`（验证后剪枝）：** 对经最终代码核实属于**失效（obsolete）**、**矛盾淘汰（contradicted）**或**已被代码/类型/测试内化（internalized）**的旧提示与过时段落，直接提议删除。
   - **`REMIND`（提醒确认）：** 对其他观察信号（如 `4.2 Read & Unused` 中未证实失效、仅因 `index.md` 路由粒度过粗而被连带读取的有效文档），不自动归入删除，而是先作为提醒展示选项（保持不动 / 收紧 `index.md` 路由指针 / 删改），**仅在用户明确确认后才执行修改**。
-- **MRG-03 Deferred Item Routing：** 扫描 Section `4.1` 中未闭环的延后重构项（`[R-*]`），以及（在单文件或最终切片收口时）由 Explore 暂存的跨问题子域（`[DT-*]`），在清理 Change 产物前强制确认去向（新建后续 Change stub、记入 Architecture Map、转外部 Issue 或显式关闭），确保架构债与暂存问题绝不静默丢失。
-- **MRG-04 Clean Lifecycle Closeout：** 执行获批的 Living Knowledge 与 `.cstack/index.md` 更新，默认删除已完成的 `<changes-dir>/<change-id>.md`（多切片主题合入中间切片时更新 `overview.md` 并仅删除当前切片文件，最终切片合入后删除整个 `<topic-id>/` 目录），依托 Git 历史留痕，并清空已消费的 `.cstack/friction.log` 记录。
+- **MRG-03 Deferred Item Routing：** 扫描 Section `4.1` 中未闭环的延后重构项（`[R-*]`），以及（在单文件或最终切片收口时）由 Explore 暂存的跨问题子域（`[DT-*]`），在 Change 移出活跃列表前强制确认去向（新建后续 Change stub、记入 Architecture Map、转外部 Issue 或显式关闭），确保架构债与暂存问题绝不静默丢失。
+- **MRG-04 Clean Lifecycle Closeout：** 执行获批的 Living Knowledge 与 `.cstack/index.md` 更新，将已完成的 `<changes-dir>/YYYYMMDD-<change-slug>.md` 头部状态标为 `Status: merged` 并从 `Active Changes` 移除、**默认保留文件**作为按日期排序的决策记录（多切片主题合入中间切片时更新切片文件与 `overview.md` 状态并保留切片文件、移出活跃列表，最终切片合入后保留整个 `YYYYMMDD-<topic-slug>/` 目录并移出活跃列表；仅在用户明确要求时删除），并清空已消费的 `.cstack/friction.log` 记录。
 
 ---
 
@@ -284,33 +284,33 @@ cstack 不强行规定用户代码库的文档目录体系，仅约定两个极�
 1. **总体 `index` 文件（默认 `.cstack/index.md`）：** 作为整个知识库的 **Context Routing Index**，仅描述：
    - **Living Knowledge 地图：** 现有领域知识、产品行为、架构索引分别位于仓库何处（用户完全自由组织，如 `docs/`、`GLOSSARY.md`、代码注释、ADR 等）。
    - **Changes 目录位置：** 默认 `.cstack/changes/`。
-   - **Active Changes 列表：** 当前在途的 Change 文件及其状态（`exploring` | `speccing` | `ready-to-build` | `reflected`；经 `/cs-merge` 收口后从活跃列表移除）。当大方案升级为多切片目录时，采用缩进层级登记父目录 `changes/<topic-id>/` 与其下活跃切片，确保切片衔接空档期父主题依然可见。
+   - **Active Changes 列表：** 当前在途的 Change 文件及其状态（`exploring` | `speccing` | `ready-to-build` | `reflected`；经 `/cs-merge` 收口后从活跃列表移除，文件本身标为 `merged` 并保留在 `.cstack/changes/` 中）。当大方案升级为多切片目录时，采用缩进层级登记父目录 `changes/YYYYMMDD-<topic-slug>/` 与其下活跃切片，确保切片衔接空档期父主题依然可见。
 2. **在途 Change 契约（默认单文件，大方案按需升级）：**
-   - **默认单文件（`<changes-dir>/<change-id>.md`）：** 常规变更从探索到合入前的全部增量契约集中在**单个 Markdown 文件**的 4 个章节中：
+   - **默认单文件（`<changes-dir>/YYYYMMDD-<change-slug>.md`，如 `20261202-auto-recommend-standards.md`）：** 创建时统一加 `YYYYMMDD-` 日期前缀与简短描述性 kebab-case slug（精确到天，后续不重命名），常规变更从探索到合入前的全部增量契约集中在**单个 Markdown 文件**的 4 个章节中：
      - `1. Problem & Proposed Solutions`（含可选 `DT-*` 暂存子问题）& `2. Domain Delta`（`/cs-explore`）
      - `3. Product Design & Behavior Spec`（`/cs-spec`）
      - `4. Reflection & Merge Handoff`（`/cs-reflect`：含 `4.1 Design Friction & Refactor Proposals`、`4.2 Touched Knowledge Slice`、`4.3 Trace Clues for /cs-merge`）
-   - **多切片主题目录（按需升级 `<changes-dir>/<topic-id>/`）：** 仅当 `/cs-spec` 发现单次交付过大时按需升级，由 `overview.md`（共享 Sections 1–2、完整 `PS-*` 总账、`DT-*` 与薄 `Slice Map`）和按需实例化的当前切片 `<NN>-<slice-id>.md`（Sections 3–4）组成。
+   - **多切片主题目录（按需升级 `<changes-dir>/YYYYMMDD-<topic-slug>/`）：** 仅当 `/cs-spec` 发现单次交付过大时按需升级并沿用原 `YYYYMMDD-` 前缀，由 `overview.md`（共享 Sections 1–2、完整 `PS-*` 总账、`DT-*` 与薄 `Slice Map`）和按需实例化的当前切片 `<NN>-<slice-slug>.md`（Sections 3–4）组成。
 
 ### 6.2 两种生命周期
 
 - **Living Knowledge（长期主干真相）：** 持续描述当前已合入主干的产品与系统状态，保持紧凑的当前态表达。用户随时可以直接手工编辑 Living Knowledge 以即时修正对现状的错误描述。
-- **Change Knowledge（在途增量契约）：** 围绕一次具体变更形成的临时增量与跨会话交接状态，在 `/cs-merge` 完成沉淀与延后项分流后即行删除退场（由 Git 历史留痕）。
+- **Change Knowledge（增量契约与历史决策记录）：** 围绕一次具体变更形成的增量与跨会话交接状态；在 `/cs-merge` 完成沉淀与延后项分流后标为 `Status: merged` 并从 `Active Changes` 移除，**默认保留带日期前缀的文件**作为变更决策历史（避免未及时 Git 提交导致决策过程丢失；常规任务仅经由 `index.md` 读取活跃变更与 Living Knowledge，不扫描已合并历史文件）。
 
 ### 6.3 严格 Delta + Reflect + Merge 闭环
 
 1. **Read Current State：** 通过 `index` 读取当前 Living Knowledge 与相关代码。
-2. **Discover & Define Delta：** 在 `changes/<change-id>.md` 第 1–3 节中持续打磨 Explore 与 Spec 增量（实现合入前绝不改动 Living Knowledge）。
+2. **Discover & Define Delta：** 在 `changes/YYYYMMDD-<change-slug>.md` 第 1–3 节中持续打磨 Explore 与 Spec 增量（实现合入前绝不改动 Living Knowledge）。
 3. **Build & Verify（门控驱动构造）：** 运行 `/cs-build` 基于锁定的 Change Spec 做对话内 CMP 结构规划，解决未决 *What-level* 分歧后直通完成由内向外的编码与验证。
 4. **Reflect & Refactor（趁轨迹尚热）：** 运行 `/cs-reflect` 诊断摩擦、按授权就地重构，并将重构记录与单靠 Diff 看不见的易失线索写入第 4 节。
-5. **Merge & Local GC（合入收口）：** 运行 `/cs-merge` 映射目标文档并对照最终 Diff 在触碰切片内执行 `ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`（及确认后的提醒调整），分流未执行的延后重构项，并清理 Change 文件与已消费摩擦日志。
+5. **Merge & Local GC（合入收口）：** 运行 `/cs-merge` 映射目标文档并对照最终 Diff 在触碰切片内执行 `ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`（及确认后的提醒调整），分流未执行的延后重构项，将 Change 标为 `merged` 并移出 `index.md`（保留历史文件），同时清理已消费摩擦日志。
 
 ### 6.4 Knowledge Ownership
 
 | 知识 | 主要权威表达 |
 |---|---|
 | 知识库路由与在途变更索引 | `index` (`.cstack/index.md`) |
-| 一次在途变更的探索、规格与反思交接契约 | Single-File Change (`changes/<change-id>.md`, Sections 1–4) 或按需升级的多切片目录 (`changes/<topic-id>/overview.md` + `<NN>-<slice-id>.md`) |
+| 一次变更的探索、规格、反思与决策历史 | Single-File Change (`changes/YYYYMMDD-<change-slug>.md`, Sections 1–4) 或按需升级的多切片目录 (`changes/YYYYMMDD-<topic-slug>/overview.md` + `<NN>-<slice-slug>.md`) |
 | 领域事实和概念（当前态） | Living Domain Knowledge（结构不限，在 `index` 登记） |
 | 当前产品行为（当前态） | Living Behavior Knowledge（结构不限，在 `index` 登记） |
 | 实现责任、类型、不变量与防呆约束 | Code / Types / Tests / Semantic Comments |
@@ -350,7 +350,7 @@ cstack 不强行规定用户代码库的文档目录体系，仅约定两个极�
 - **事实先行：** 优先通过 `index`、Living Knowledge 和代码库自行查证事实，不问代码能回答的问题。
 - **前沿推进：** 按依赖关系组织决策树，每轮只抛当前 Frontier 问题，附带推荐答案与关键取舍。
 - **实例检验：** 优先使用具体实例与反例检验规则与假设。
-- **实时落盘与授权写入：** Explore/Spec 对话敲定的增量实时更新至 Change 文件；Reflect 的代码重构与 Section 4 落盘、以及 Merge 对主干 Living Knowledge 的治理与文件清理，均默认先输出报告/清单，获人类明确确认后方可执行。
+- **实时落盘与授权写入：** Explore/Spec 对话敲定的增量实时更新至 Change 文件；Reflect 的代码重构与 Section 4 落盘、以及 Merge 对主干 Living Knowledge 的治理与 Change 收口，均默认先输出报告/清单，获人类明确确认后方可执行。
 
 ### 7.4 Respect Proposed Solutions
 
@@ -363,11 +363,11 @@ cstack 不强行规定用户代码库的文档目录体系，仅约定两个极�
 以设备安全评估产品为例：
 
 - **用户输入：** “我们希望用户选择设备类型后，系统自动推荐适用标准，并据此生成评估任务。”
-- **Explore（写入 `changes/auto-recommend-standards.md` 第 1–2 节）：** 读取 `index` 与已有知识后完整捕获原案 `PS-1`；通过前沿审问确认“适用标准”与“实际评估范围”是两个不同概念，评估任务需专业人员结合项目确认。
+- **Explore（写入 `changes/20261202-auto-recommend-standards.md` 第 1–2 节）：** 读取 `index` 与已有知识后完整捕获原案 `PS-1`；通过前沿审问确认“适用标准”与“实际评估范围”是两个不同概念，评估任务需专业人员结合项目确认。
 - **Spec（写入同一文件第 3 节）：** 设计“推荐候选标准并解释依据 → 用户确认评估范围 → 生成评估任务”的工作流，覆盖 `PS-1` 并列出 `Out of Scope`（无需提前规划文档修改目标）。
 - **Build：** 运行 `/cs-build` 基于 CMP 划定 Policy/UseCase/Port 契约与由内向外的实现切片，无未决门控时直接完成编码与测试验证。
 - **Reflect（趁轨迹尚热，写入第 4 节）：** 发现标准适用性判断在报价与评估两处重复（`Unowned Capability`），起草 `[R-1]` 重构方案；经架构师拍板归属后在分支内直接完成抽取重构并标为 `fixed-in-branch`，同时将旧文档中已被新类型约束内化的手工同步提示记入 Section 4.3 的 `Code-Internalized Guardrails`。
-- **Merge（合入主干前后）：** 在新会话中通过 `.cstack/index.md` 定位目标文档并无状态核验最终 `git diff`，在触碰切片内将“适用标准 vs 评估范围”正式 `ADD` 入领域文档、把已被代码内化的旧防呆提示 `PRUNE` 删除，更新 `.cstack/index.md` 并删除已完成使命的 `changes/auto-recommend-standards.md`。
+- **Merge（合入主干前后）：** 在新会话中通过 `.cstack/index.md` 定位目标文档并无状态核验最终 `git diff`，在触碰切片内将“适用标准 vs 评估范围”正式 `ADD` 入领域文档、把已被代码内化的旧防呆提示 `PRUNE` 删除，将 `changes/20261202-auto-recommend-standards.md` 标为 `Status: merged` 并从 `.cstack/index.md` 移除（文件保留为历史决策记录）。
 
 ---
 

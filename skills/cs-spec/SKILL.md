@@ -17,8 +17,8 @@ Design how the target working system *should* operate based on domain reality an
 - **Routing Index (`index`)**: Always check `.cstack/index.md` first (or a custom index path referenced by the repository). The index is a thin **Context Routing Index** listing:
   1. Where **Living Knowledge** lives (user-defined structure — `docs/`, `GLOSSARY.md`, ADRs, code comments, etc. Never force a rigid directory layout on Living Knowledge).
   2. The **Changes directory** path (default: `.cstack/changes/`).
-  3. **Active Changes** and their status (`exploring` | `speccing` | `ready-to-build` | `reflected`; removed once settled by `/cs-merge`).
-- **Single-File Change (`<changes-dir>/<change-id>.md`)**: Store ALL in-flight exploration, product specification, and post-coding reflection clues for a single change inside **one Markdown file** (Sections 1–4). *(Only when a designed solution is too large for one `/cs-build`, upgrade on demand per [`references/multi-slice.md`](references/multi-slice.md).)*
+  3. **Active Changes** and their status (`exploring` | `speccing` | `ready-to-build` | `reflected`; removed from `Active Changes` once settled by `/cs-merge`, while the dated Change file is retained in `<changes-dir>/` as a historical decision log with `Status: merged`).
+- **Single-File Change (`<changes-dir>/YYYYMMDD-<change-slug>.md`)**: Store ALL in-flight exploration, product specification, and post-coding reflection clues for a single change inside **one Markdown file** (Sections 1–4), prefixed with its creation date (`YYYYMMDD-`) so historical Change logs stay chronologically ordered. *(Only when a designed solution is too large for one `/cs-build`, upgrade on demand per [`references/multi-slice.md`](references/multi-slice.md).)* Do **not** scan retained `Status: merged` files in `<changes-dir>/` as current truth—rely on `index` for `Living Knowledge` and `Active Changes`.
 - **Lazy Bootstrap**: If `.cstack/index.md` does not exist yet (Greenfield or first use), create a minimal `.cstack/index.md` on first write using this skeleton—do not scaffold extra directories or empty template docs:
   ```markdown
   # Knowledge Index
@@ -36,13 +36,13 @@ Design how the target working system *should* operate based on domain reality an
 
 #### 2. Strict Delta + Merge Discipline
 - **Living Knowledge = Current Realized Reality**: Describes what is currently true about the domain, product behavior, and system. Users may directly edit Living Knowledge at any time to fix inaccurate descriptions of current reality.
-- **Change Knowledge = In-Flight Delta**: Never write unimplemented plans, speculative domain changes, or future behaviors into Living Knowledge during `Explore` or `Spec`. Keep all change-driven deltas inside `<changes-dir>/<change-id>.md` until implementation completes, `/cs-reflect` captures execution-trace signals, and `/cs-merge` settles realized truth into Living Knowledge.
+- **Change Knowledge = In-Flight Delta**: Never write unimplemented plans, speculative domain changes, or future behaviors into Living Knowledge during `Explore` or `Spec`. Keep all change-driven deltas inside `<changes-dir>/YYYYMMDD-<change-slug>.md` until implementation completes, `/cs-reflect` captures execution-trace signals, and `/cs-merge` settles realized truth into Living Knowledge.
 
 #### 3. Frontier Grilling & Human Authority Protocol
 - **Facts First (Never Ask What Code/Docs Already Know)**: Before questioning the user, read `index`, relevant Living Knowledge, and the codebase (preferring `cstack-explorer` for broad searches so raw search noise stays out of the main context window). Only ask the user questions that require human business judgment, domain truth, or product choice.
 - **Design Tree + Frontier Rounds**: Model unresolved questions as a dependency tree. In each round, ask **only the current frontier** (questions whose upstream prerequisites are already settled—never ask downstream questions that depend on unanswered upstream choices).
 - **Recommended Answers + Anti-Rubber-Stamping**: Number every question and give a concise **Recommended Answer** with brief reasoning. On high-impact or hard-to-reverse decisions, explicitly surface trade-offs and concrete counterexamples so the user engages critically instead of rubber-stamping `"agreed"`.
-- **Inline Continuous Persistence**: Update `<changes-dir>/<change-id>.md` **immediately as facts and decisions crystallize** after each round—never wait until the end of the session to summarize from memory.
+- **Inline Continuous Persistence**: Update `<changes-dir>/YYYYMMDD-<change-slug>.md` **immediately as facts and decisions crystallize** after each round—never wait until the end of the session to summarize from memory.
 - **Explicit Confirmation Gate**: Never silently promote an unconfirmed assumption into a confirmed fact, and never auto-advance to the next stage without explicit user confirmation of shared understanding.
 
 ---
@@ -51,9 +51,9 @@ Design how the target working system *should* operate based on domain reality an
 
 ### Step 1: Load Context & Brownfield Fast-Path Check
 1. Read `.cstack/index.md` (or the repository's registered knowledge index) and relevant **Living Knowledge**.
-2. Open the active Change file `<changes-dir>/<change-id>.md` if one already exists from `/cs-explore` *(if resuming a multi-slice `<changes-dir>/<topic-id>/overview.md` for its next queued slice, read [`references/multi-slice.md`](references/multi-slice.md))*.
+2. Open the active Change file `<changes-dir>/YYYYMMDD-<change-slug>.md` if one already exists from `/cs-explore` *(if resuming a multi-slice `<changes-dir>/YYYYMMDD-<topic-slug>/overview.md` for its next queued slice, read [`references/multi-slice.md`](references/multi-slice.md))*.
 3. **Brownfield Fast-Path (Direct Spec Invocation)**:
-   - If invoked directly without a prior `Explore` session on a **small, well-understood incremental change**: inspect Living Knowledge and the codebase (using `cstack-explorer` for broad lookups), create `<changes-dir>/<change-id>.md`, register it in `index`, and fill in concise Sections 1 and 2 (including any user-proposed `PS-*`) inline.
+   - If invoked directly without a prior `Explore` session on a **small, well-understood incremental change**: inspect Living Knowledge and the codebase (using `cstack-explorer` for broad lookups), create `<changes-dir>/YYYYMMDD-<change-slug>.md` (prefixed with today's date + concise kebab-case slug, e.g. `20261202-export-csv-filter.md`), register it in `index`, and fill in concise Sections 1 and 2 (including any user-proposed `PS-*`) inline.
    - If you uncover unfamiliar domain rules, major terminology conflicts, or deep hidden constraints: **pause and recommend switching to `/cs-explore`** before locking product behavior.
 4. **Select On-Demand Product Spec Case(s) (Zero Bloat for Headless Tasks)**:
    - **Interactive UX & Usability (`好不好用`)** → When the Change includes a user-facing interactive interface, read [`references/cases/interactive-ux.md`](references/cases/interactive-ux.md) to check existing UI primitives first and specify spatial continuity, optimistic/undo ergonomics, progressive disclosure, complete UI/URL state matrices, and UX-driven cross-end expectations.
@@ -66,7 +66,7 @@ Work the unresolved product design choices in structured **Design Tree + Frontie
 1. **Product Model & Responsibilities**:
    - Propose how domain concepts should be shaped into product abstractions and how responsibilities divide across **Users**, **Software** (including Client UX vs. Server Authority when full-stack), **AI Agents**, and **External Systems**.
    - Define target workflows, decision points, handoffs, and authority/permission rules (plus usability mechanics when `interactive-ux.md` applies, and visual tone/token pillars when `visual-design.md` applies).
-   - *Oversized-solution escape hatch*: Only if the designed solution is clearly too large for a single `/cs-build`, read [`references/multi-slice.md`](references/multi-slice.md) to propose upgrading into a `<topic-id>/` directory (`overview.md` + just-in-time active slice).
+   - *Oversized-solution escape hatch*: Only if the designed solution is clearly too large for a single `/cs-build`, read [`references/multi-slice.md`](references/multi-slice.md) to propose upgrading into a `YYYYMMDD-<topic-slug>/` directory (`overview.md` + just-in-time active slice).
 2. **Compare Candidates & Surface Trade-offs**:
    - Explicitly distinguish **Confirmed Domain Facts** (from Section 2), **Product Design Choices**, and **Unvalidated Product Hypotheses**.
    - When a candidate product design deviates from a user's original `PS-*`, explain the trade-off transparently rather than silently overwriting it.
@@ -76,10 +76,10 @@ Work the unresolved product design choices in structured **Design Tree + Frontie
      - *Flow / Layout Wireframe (`interactive-ux.md` only)*: Use clean semantic HTML, minimal CSS aligned with the repository's existing component idioms, and light vanilla JavaScript if clicking through states helps.
    - Discuss and revise the sketch as needed. Treat depicted choices as proposals until confirmed, and treat scratch HTML files strictly as disposable aids. Write all agreed behaviors, state rules, visual pillars, and rationale into Section 3 so the Change stands on its own after the sketch is discarded.
 4. **Update Section 3 Inline**:
-   - Immediately persist settled product decisions, behaviors, and boundaries into `<changes-dir>/<change-id>.md` after each round. **Do NOT edit Living Knowledge directly** (strict Delta + Merge).
+   - Immediately persist settled product decisions, behaviors, and boundaries into `<changes-dir>/YYYYMMDD-<change-slug>.md` after each round. **Do NOT edit Living Knowledge directly** (strict Delta + Merge).
 
 ### Step 3: Lock Behavior Spec, Solution Coverage & Out of Scope
-Before closing `Spec`, ensure Section 3 of `<changes-dir>/<change-id>.md` completely covers:
+Before closing `Spec`, ensure Section 3 of `<changes-dir>/YYYYMMDD-<change-slug>.md` completely covers:
 1. **External Behavior & Acceptance Scenarios**:
    - Express key capabilities, state transitions, edge cases, failure/error semantics, and acceptance criteria using clear natural language, concrete examples, and Given-When-Then where helpful (do not force rigid Gherkin boilerplate).
    - When `interactive-ux.md` applies, cover non-happy-path UI states (empty, loading/optimistic, partial failure, overflow, URL/refresh/Back behavior) and UX-driven cross-end expectations; when `visual-design.md` applies, record the approved visual pillars/token semantics and explicit visual anti-slop guardrails.
@@ -110,7 +110,7 @@ Upon confirmation, update the Change file status to `ready-to-build` (and update
 
 ## Change File Structure Owned by Spec (Section 3)
 
-Write and maintain Section 3 inside the **same** `<changes-dir>/<change-id>.md` file (preserving Section 4 `Reflection & Merge Handoff` if re-entering an existing Change; for upgraded multi-slice topics, follow [`references/multi-slice.md`](references/multi-slice.md)):
+Write and maintain Section 3 inside the **same** `<changes-dir>/YYYYMMDD-<change-slug>.md` file (preserving Section 4 `Reflection & Merge Handoff` if re-entering an existing Change; for upgraded multi-slice topics, follow [`references/multi-slice.md`](references/multi-slice.md)):
 
 ```markdown
 ## 3. Product Design & Behavior Spec
