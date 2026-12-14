@@ -60,7 +60,7 @@ Install directly with the standard Agent Skills CLI:
 npx skills add leric/cstack
 ```
 
-Or copy `skills/` (and optionally `rules/`) directly into your agent's configuration directory.
+Or copy `skills/` directly into your agent's configuration directory.
 
 ---
 

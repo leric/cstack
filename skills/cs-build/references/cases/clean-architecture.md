@@ -2,17 +2,20 @@
 
 Apply this case when designing **backend services, APIs, workers, CLIs, or domain-centric server modules** where business rules outlive delivery frameworks, databases, and external SDKs.
 
-## 1. When to Use & No-Dogma Guardrail
+## 1. CMP Reframing, When to Use & No-Dogma Guardrail
 
-- **Strong fit**: Domain-rich services, transactional workflows, multi-adapter integrations, background orchestrators, and server-side modules in full-stack applications.
-- **No-Dogma Guardrail**: If an endpoint, script, or thin glue module has no meaningful separation between *what* is decided and *how* data is transported/stored, do **not** invent pass-through `UseCase` + `Port` + `Repository` boilerplate that increases Carrying Depth without reducing Context Cost.
+Read Clean Architecture through **CMP**—not as mainstream "swap your database" boilerplate, but as a context-control mechanism for separating expensive judgment from cheap execution:
+
+- **One boundary (`What` vs. `How`) & attention routing**: Agents collapse the ceremony cost of `How` (mappers, adapters, wiring—oracle-checkable work delegable under TDD), while `What` concentrates irreducible, un-oracled business correctness into a small, pure policy core worth human review: **Entities** enforce invariants by making illegal states unrepresentable in types; **Use Cases** express one business process as a plain domain outline plus **client-authored Ports**; and **inside-out order** manufactures client-shaped contracts by construction.
+- **Two-axis routing grid + executable oracle**: **Use Case** (vertical feature owner) × **Layer** (horizontal distance from policy) gives every change one coordinate cell to enter instead of searching the repo; the **Dependency Rule** (inward-only imports) is a mechanically lintable routing oracle that prevents boundaries from corroding into nominal indirection.
+- **When to use & No-Dogma Guardrail**: Agents lower the complexity threshold where CA pays off, but the test is unchanged—only introduce layers when a real `What/How` boundary exists along the changes the system actually faces. On a thin CRUD endpoint, script, or glue module with no meaningful separation, do **not** invent pass-through `UseCase` + `Port` + `Repository` boilerplate that adds Carrying Depth without reducing context cost.
 
 ## 2. Coordinates & Concern Taxonomy (For Build Plan Section 3)
 
 - **Vertical Owner**: Business capability, bounded context, or application use case (e.g., `billing/invoice-settlement`, `assessment/recommend-standards`).
 - **Horizontal Layers**: `entity`, `use case`, `port`, `adapter`, `delivery`, `persistence`, `mapper`, `test` (drop layers with no real responsibility).
 - **Classification Tags**:
-  - `entity-invariant`: Domain entities, value objects, and state invariants independent of orchestration and IO.
+  - `entity-invariant`: Domain entities and value objects enforcing invariants by making illegal states unrepresentable, independent of orchestration and IO.
   - `use-case-policy`: Ordered application workflow, policy branching, transaction/consistency scope, and authorization orchestration.
   - `port-contract`: Client-authored interfaces expressed in domain/use-case language (never leaking ORM, HTTP, queue, or vendor SDK types).
   - `adapter-mechanism`: External service clients, queue publishers/consumers, clock/ID/crypto providers implementing a Port.
