@@ -15,14 +15,8 @@ Read Clean Architecture through **CMP**—not as mainstream "swap your database"
 - **Vertical Owner**: Business capability, bounded context, or application use case (e.g., `billing/invoice-settlement`, `assessment/recommend-standards`).
 - **Horizontal Layers**: `entity`, `use case`, `port`, `adapter`, `delivery`, `persistence`, `mapper`, `test` (drop layers with no real responsibility).
 - **Classification Tags**:
-  - `entity-invariant`: Domain entities and value objects enforcing invariants by making illegal states unrepresentable, independent of orchestration and IO.
-  - `use-case-policy`: Ordered application workflow, policy branching, transaction/consistency scope, and authorization orchestration.
-  - `port-contract`: Client-authored interfaces expressed in domain/use-case language (never leaking ORM, HTTP, queue, or vendor SDK types).
-  - `adapter-mechanism`: External service clients, queue publishers/consumers, clock/ID/crypto providers implementing a Port.
-  - `delivery-mechanism`: HTTP controllers/handlers, RPC routers, GraphQL resolvers, CLI commands, job triggers, request parsing.
-  - `persistence-mechanism`: SQL/ORM queries, migrations, repositories, transaction managers, cache storage.
-  - `mapping-dto-serialization`: Translating between transport/persistence shapes and domain types at the outer boundary.
-  - `test-verification`: Owning-level unit, fake-port use-case, contract, integration, or dependency-direction checks.
+  - **Policy core (`What`)**: `entity-invariant` (illegal states unrepresentable in types, zero IO), `use-case-policy` (domain workflow outline, branching, consistency & auth orchestration), `port-contract` (client-authored in domain language—never leaking ORM/HTTP/SDK types).
+  - **Outer mechanisms (`How`)**: `adapter-mechanism` (external clients/queues/clock implementing a Port), `delivery-mechanism` (HTTP/RPC/CLI/job handlers), `persistence-mechanism` (SQL/ORM/migrations/cache), `mapping-dto-serialization` (outer-boundary shape translation), `test-verification` (owning-level unit, fake-port, contract, integration, or dependency-direction checks).
 
 ## 3. Typical Modification Closures & CMP Transformations
 
@@ -46,7 +40,7 @@ Rate a touched boundary `untrusted` or `verify` when you spot:
 
 ## 6. Inside-Out Execution, Verification & Architecture Map Schema
 
-### Inside-Out Implementation & Owning-Level Verification (Build Plan Section 5)
+### Inside-Out Implementation & Owning-Level Verification (Build Plan Section 4)
 Include only steps touched by the Change:
 1. **Entity / Value-Object Invariants** → Pure unit tests (zero IO, zero mocks).
 2. **Use-Case Policy Narrative** → Use-case tests against lightweight in-memory/fake Ports verifying decisions, edge cases, and failure semantics.

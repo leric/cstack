@@ -22,13 +22,9 @@ Apply this case when designing **interactive web/client applications, SPAs, rich
 ## 3. State Ownership & CMP Transformations in Frontend
 
 ### First Rule of Frontend CMP: Explicit Single Source of Truth
-Every piece of state must have **exactly one canonical owner** among five hosts:
-1. **URL / Router State** — Shareable, bookmarkable, survives refresh/Back button (filters, search query, active tab, selected resource/drawer ID).
-2. **Server Cache State** (e.g., TanStack Query / SWR / Apollo / RSC payload) — Remote async truth with caching, background revalidation, and mutation invalidation.
-3. **Shared Client Store** (e.g., Zustand / Pinia / Redux / Context) — Cross-feature ephemeral client session/workspace state not owned by server or URL.
-4. **Local Component State** — Narrow, single-subtree ephemeral UI state (input draft, open popover, hover/animation).
-5. **Pure Derived State** — Computed synchronously during render/selectors from owners 1–4.
-   - **Strict Anti-Pattern**: Never copy URL state, Server Cache data, props, or computable Derived State into `useState` and synchronize them with `useEffect` chains.
+Assign every piece of state **exactly one canonical owner** among five hosts:
+- **URL / Router** (shareable/refreshable view state: filters, tab, selected ID), **Server Cache** (remote async truth + invalidation), **Shared Client Store** (cross-feature ephemeral workspace state), **Local Component State** (single-subtree UI state), or **Pure Derived State** (computed synchronously from the other four).
+- **Strict Anti-Pattern**: Never copy URL state, Server Cache data, props, or computable Derived State into `useState` and synchronize them with `useEffect` chains.
 
 ### Four CMP Transformations Applied to UI
 - **`Reduce` (Eliminate State Soup, Style Drift & Duplication)**:
@@ -72,7 +68,7 @@ Rate a boundary `untrusted` or `verify` when you spot:
 
 ## 6. Inside-Out Execution, Verification & Architecture Map Schema
 
-### Inside-Out Implementation & Owning-Level Verification (Build Plan Section 5)
+### Inside-Out Implementation & Owning-Level Verification (Build Plan Section 4)
 Include only steps touched by the Change:
 1. **Pure ViewModel, Schemas & State Transitions** → Fast, DOM-free unit tests covering calculations, validation, and state-machine edge cases.
 2. **Server-Cache Adapter & Headless Hooks** → Implement DTO mappers, Query Key factories, mutation invalidation / optimistic rollback closures, and URL/store bindings; verify with hook/contract tests.

@@ -1,59 +1,32 @@
 # Post-Change Design Reflection
 
-Keep the report concise. Use `—` where a field does not apply. Perform **zero writes** until the user responds to the Human Review Gate.
+Keep concise; use `—` where a field does not apply. Perform **zero writes** until the user approves at the Human Review Gate.
 
-## Trace Coverage
-
-- Live route available:
-- Supplementary `.cstack/friction.log` entries used: `None` unless read for compaction/handoff recovery.
-- Important gaps:
-- Additional fact checks performed: `None` unless a specific uncertainty required one.
-- Overall confidence: `high | medium | low`
-
-## Task Route & Modification Closure
-
-- Natural entry point and useful routing signals:
-- Misleading paths, corrections, shortcuts, or placement uncertainty:
-- Final placement & artifacts that had to stay consistent together:
-- Verification used:
+## Trace Coverage & Route
+- **Coverage**: Live route `<available | partial>`, `.cstack/friction.log` `<used | None>`, gaps `<None | ...>`
+- **Route & Closure**: Entry point & signals → misleading paths/corrections → final co-change closure & verification used
 
 ## CMP Checks
 
-| Check | Result | Evidence | Future Risk | Confidence | Level |
-|---|---|---|---|---|---|
-| Missing Path | `found | not-found | unknown` | | | | `how-level | what-level | —` |
-| Boundary Bypass | `found | not-found | unknown` | | | | `how-level | what-level | —` |
-| Unowned Capability | `found | not-found | unknown` | | | | `how-level | what-level | —` |
+| Check | Result | Evidence | Future Risk | Level |
+| :--- | :--- | :--- | :--- | :--- |
+| Missing Path | `found \| not-found \| unknown` | | | `how \| what \| —` |
+| Boundary Bypass | `found \| not-found \| unknown` | | | `how \| what \| —` |
+| Unowned Capability | `found \| not-found \| unknown` | | | `how \| what \| —` |
 
 ## Refactor Proposals (`[R-*]`)
-
 *(Write `None — no actionable structural friction found` when all checks are `not-found`.)*
+- **`[R-1]` `<Check>`** — `<file/module>` (`<how-level | what-level>`): <Symptom & CMP root cause> → **Proposal** *(+ options/trade-offs if `what-level`)* → **Recommended**: `fix now` | `defer-to-followup` | `reopen /cs-spec or /cs-explore`
 
-- **`[R-1]` `<Missing Path | Boundary Bypass | Unowned Capability>`** — `<file/module>` (`<how-level | what-level>`)
-  - **Symptom & CMP Root Cause**:
-  - **Refactor Proposal** *(include options & CMP trade-offs if `what-level`)*:
-  - **Recommended Action**: `Execute now in /cs-reflect` | `defer-to-followup (avoid PR scope creep)` | `Reopen /cs-spec or /cs-explore`
+## Practice Discoveries (Human Sync)
+*(Non-obvious surprises invisible in `git diff` alone; write `None` otherwise.)*
+- **Expected vs. actual**: <...> — **Evidence & scope**: <...>
 
-## Practice Discoveries & Expectation Gaps (Human Sync)
-
-*(Report only non-obvious friction discoveries or deviations from expected outcome; write `None` if execution matched expectations.)*
-
-- **Expected vs. actual**:
-- **Evidence & scope**:
-
-## Section 4 Handoff Preview (Ephemeral Clues for `/cs-merge`)
-
-- **Target Change file**: `<changes-dir>/YYYYMMDD-<change-slug>.md` *(or `Fast Path — create compact Change file` / `None — zero-overhead Fast Path`)*
-- **4.2 Touched Knowledge Slice**:
-  - *Read & Used*:
-  - *Contradicted / Stale*:
-  - *Read & Unused (Zero-Utility)*:
-- **4.3 Trace Clues for `/cs-merge`**:
-  - *Spec Deviations & Hidden Why*:
-  - *Contradicted Claims / Code-Internalized Guardrails*:
-  - *Exception Hotspots & Structural Routes*:
+## Section 4 Handoff Preview (for `/cs-merge`)
+- **Target**: `<changes-dir>/YYYYMMDD-<change-slug>.md` *(or `Fast Path — compact Change file` / `None — zero-overhead Fast Path`)*
+- **4.2 Touched Knowledge Slice**: *Read & Used*: <...> · *Contradicted / Stale*: <...> · *Read & Unused*: <...>
+- **4.3 Trace Clues**: *Spec Deviations & Hidden Why*: <...> · *Contradicted / Code-Internalized*: <...> · *Exception Hotspots & Structural Routes*: <...>
 
 ## Human Review Gate
-
-1. **Refactors**: Which `[R-*]` proposals should be **executed now in `/cs-reflect`** (and which option if `what-level`), vs. recorded as `defer-to-followup` or `wont-fix`?
-2. **Merge Handoff**: Confirm writing Section 4 (`4.1–4.3`) to the Change file for `/cs-merge` *(Living Knowledge routing & edits remain untouched until `/cs-merge`)*.
+1. **Refactors**: Which `[R-*]` items to execute now (and which option if `what-level`), vs. `defer-to-followup` or `wont-fix`?
+2. **Merge Handoff**: Confirm writing Section 4 (`4.1–4.3`) to the Change file *(Living Knowledge remains untouched until `/cs-merge`)*.

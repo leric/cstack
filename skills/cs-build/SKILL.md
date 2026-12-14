@@ -13,6 +13,7 @@ Plan software structure cleanly in conversation using CMP, pause **only** on gen
 - **Gate on `What`, execute immediately on `How`:**
   - Unresolved `What-level` gate exists (or user asked for plan-only review) → present options with CMP trade-offs and **pause** on the gated decision; execute immediately once resolved.
   - Zero unresolved `What-level` gates → print the CMP plan inline and **proceed directly** into inside-out implementation and owning-level verification without waiting for rubber-stamping.
+- **Non-goal:** Passing tests and checks verify contract conformance, not product-market fit, domain completeness, or uninspected non-functional attributes (security, load, concurrency).
 - Skip full CMP planning on trivial formatting-only, comment-only, or mechanical dependency-bump edits.
 
 ## CMP Kernel & Domain Architecture Cases
@@ -57,7 +58,9 @@ Load **only** the Case(s) matching the touched scope (honor established repo con
 
 ## Operating Workflow
 
-1. **Orient & plan:** Check `.cstack/index.md` (the project routing index listing canonical **Living Knowledge** docs—such as domain/behavior docs, `DESIGN.md`, and any **Architecture Map**, a compact context-routing index of owners, boundaries, and closures rather than an implementation mirror—plus **Active Changes**) and the active Change file (`<changes-dir>/YYYYMMDD-<change-slug>.md`, including any deferred `[R-*]` Refactor Proposal from prior reflection; ignore retained `Status: merged` files not listed under `Active Changes`). Respect `Out of Scope` and escalate blocking product/UX ambiguity to `/cs-spec`. Read relevant Architecture Map entries (or inspect the codebase directly when none exists), acquire sufficient context stopping at `trusted` boundaries, plan **Reduce / Relocate / Index / Check** and **Semantic Comments**, and print the Quick or Full plan.
+1. **Orient & plan:**
+   - Check `.cstack/index.md` (routing index for canonical **Living Knowledge**—domain/behavior docs, `DESIGN.md`, and any **Architecture Map**, a compact context-routing index of owners, boundaries, and closures rather than an implementation mirror—plus **Active Changes**) and the active Change file (`<changes-dir>/YYYYMMDD-<change-slug>.md`, including any deferred `[R-*]` Refactor Proposal; ignore retained `Status: merged` files not listed under `Active Changes`).
+   - Respect `Out of Scope` and escalate blocking product/UX ambiguity to `/cs-spec`. Read relevant Architecture Map entries (or inspect the codebase directly when none exists), stop at `trusted` boundaries, plan **Reduce / Relocate / Index / Check** and **Semantic Comments**, and print the Quick or Full plan.
 2. **Build inside-out & log friction:** Implement policy/contracts before mechanisms per the active Case(s). If friction occurs when `.cstack/index.md` lists an Active Change, silently append a 1-line note (<50 words) to `.cstack/friction.log` so compaction never erases the signal:
    - `<ISO-timestamp> [MISSING_PATH] <concept> -> <detour> -> <actual location>` (>3 detours to find a concept or co-change site)
    - `<ISO-timestamp> [BOUNDARY_BYPASS] <source> -> <target>: <why boundary felt obstructive>` (bypassing a layer, port, primitive, or contract)

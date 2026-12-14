@@ -1,65 +1,31 @@
 # Full Build Plan Template
 
-Print this plan in conversation as a decision-focused alignment and execution guide (do not write a separate design doc). Omit empty rows and sections that add no information.
+Print inline in conversation (never as a separate design doc). Omit empty rows/sections.
 
-## 1. Intent, Spec Anchor & Active CMP Case(s)
-
-- Active Change / Spec: *(e.g. `.cstack/changes/YYYYMMDD-<change-slug>.md`, or "Direct request")*
-- Active CMP Case(s): *(`clean-architecture` | `frontend-architecture` | `clean-architecture + frontend-architecture (full-stack)` | `direct-cmp (lightweight)`)*
-- Intended behavior change:
-- Behavior to preserve:
-- Out of Scope guardrails:
-- Success criteria:
-- Settled product or architectural decisions:
-- Genuine ambiguities *(flag product or UX state ambiguities to resolve via `/cs-spec`)*:
+## 1. Intent, Spec Anchor & Active Case(s)
+- **Change / Case(s)**: `<.cstack/changes/YYYYMMDD-<slug>.md | Direct request>` · `<clean-architecture | frontend-architecture | full-stack | direct-cmp>`
+- **Target & preserved behavior**: <Intended change; invariants to preserve; `Out of Scope` guardrails>
+- **Settled decisions & ambiguities**: <Resolved choices; escalate blocking product/UX ambiguity to `/cs-spec`>
 
 ## 2. Context Route & Modification Closure
+- **Entry & stopping boundaries**: <Natural entry point → routing signals → `trusted` stopping boundaries; excluded regions & why>
+- **Routing friction**: <None, or gaps logged to `.cstack/friction.log`>
 
-- Natural entry point:
-- Routing signals followed:
-- Sufficient context acquired:
-- Trustworthy stopping boundaries:
-- Intentionally excluded regions and why:
-- Routing gaps / friction found *(also log to `.cstack/friction.log` if active)*:
+| Artifact | Role | Change / Verify | Why in Closure |
+| :--- | :--- | :--- | :--- |
+| | `primary / seam-contract / sibling / downstream / verify` | | |
 
-| Artifact | Role | Change or verify | Why it belongs to the closure |
-|---|---|---|---|
-|  | primary / seam-contract / sibling / downstream / verification |  |  |
+## 3. CMP Placement & Boundaries
+*(Tag concerns using active Case tags plus `cross-end-seam`, `ownership-needed`, or `placement-review` when applicable. For full-stack changes, include the **Cross-Boundary Seam** row.)*
 
-## 3. Policy, Mechanism & CMP Placement
+| Concern / Boundary | Tag & Owner / Layer | Trust | CMP Move & Planned Action | Authority |
+| :--- | :--- | :--- | :--- | :--- |
+| | | `trusted / verify / untrusted` | `Reduce / Relocate / Index / Check` — <action> | `how-level / resolved what / unresolved what` |
 
-| Concern | Classification | Vertical owner | Horizontal layer / slice | Policy / state-owner / contract / mechanism | CMP move & evidence |
-|---|---|---|---|---|---|
-|  |  |  |  |  |  |
+- **Unresolved human gates**: `None — proceeding directly to inside-out build` *(or list Decision, Options + CMP trade-offs, and safe independent `how-level` work)*
 
-- **Classification**: Use the concrete concern tags from the loaded CMP Case(s) (e.g., `entity-invariant`, `use-case-policy`, `port-contract`, `adapter-mechanism`, `delivery-mechanism`, `persistence-mechanism` for Clean Architecture; `viewmodel-domain-policy`, `interaction-state-machine`, `state-ownership-boundary`, `server-cache-adapter`, `ui-primitive-mechanism`, `route-feature-composition` for Frontend Architecture; plus `cross-end-seam` for Backend↔Frontend contract/authority seams, `ownership-needed` when no canonical owner exists yet, or `placement-review` when current placement is unstable).
-- **CMP moves**: `Reduce`, `Relocate`, `Index`, `Check` (note Wrong-shape vs. Unindexed-closure trade-offs if non-obvious).
-
-## 4. Boundaries, Cross-End Seam & Human Gates
-
-| Boundary, state host, or seam | Trust | Existing contract or owner | Planned action | Authority |
-|---|---|---|---|---|
-|  | trusted / verify / untrusted |  |  | how-level / resolved what-level / unresolved what-level |
-
-*(When spanning Backend + Frontend, include a row for the **Cross-Boundary Seam**: canonical contract source, server policy authority vs. UI affordance projection, and UX-driven read/write/error semantics.)*
-
-Unresolved human gates only:
-
-- Decision:
-- Options and CMP trade-offs:
-- Safe How-level work that can continue independently:
-
-Write `None — proceeding directly to inside-out build` when no unresolved gate exists.
-
-## 5. Inside-Out Execution & Owning-Level Verification
-
-Follow the inside-out sequence of the active CMP Case(s), pairing every step with verification at its owning level (include only applicable steps):
-
-- **Single-domain change**: Core invariants / pure ViewModel & state transitions → Use-case policy / headless & cache contracts → Client-authored Ports / DTO & Token boundaries → Adapters, UI primitives, delivery/composition & wiring.
-- **Full-stack change (`clean-architecture + frontend-architecture`)**: Lock core domain policy + Cross-Boundary Contract first → build Backend inside-out and Frontend inside-out against that locked contract → close with wired end-to-end & live-browser verification.
-
-- Concrete build steps:
-- Tests, static checks & browser verification (by owning level; require live browser check whenever UI layout, CSS styling/stacking, routing, or hydration changes):
-- Semantic contracts / closure indexes to encode in comments *(if any)*:
-- Later Architecture Map impact *(settled via `/cs-merge`; only if an approved structural route changes)*:
-- Execution status: `building now (no unresolved gates)` / `paused at unresolved What-level gate` / `return to /cs-spec` / `inspect more context`
+## 4. Inside-Out Execution & Owning-Level Verification
+- **Build sequence**: <Policy/contracts (and Cross-Boundary Contract if full-stack) → outer mechanisms/wiring>
+- **Verification (owning level)**: <Unit / fake-port / contract / integration / static checks + **mandatory live browser check** if UI layout, CSS/tokens, stacking, routing, or hydration changed>
+- **Semantic comments & later map impact**: <Semantic Contracts / Closure Indexes to add; Architecture Map updates deferred to `/cs-merge`, or `None`>
+- **Status**: `building now` | `paused at unresolved What-level gate` | `return to /cs-spec` | `inspect more context`
