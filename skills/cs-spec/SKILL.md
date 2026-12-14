@@ -22,12 +22,11 @@ Design how the target system *should* work based on domain reality and product g
 - **Strict Delta + Merge**: Living Knowledge describes **current realized reality** only. Never edit Living Knowledge directly or pre-plan doc updates during `Spec`; keep all deltas in the Change file until `/cs-merge`.
 - **Lazy Bootstrap** *(when invoked directly)*: If `.cstack/index.md` is missing, create it on first write with `# Knowledge Index` (`## Living Knowledge`, `## Changes Directory` → `.cstack/changes/`, `## Active Changes`)—no extra empty folders or template docs.
 
-## On-Demand UI Cases & Disposable HTML Sketches
+## On-Demand UI Cases
 
-- **Interactive UX (`好不好用`)** → Load [`references/cases/interactive-ux.md`](references/cases/interactive-ux.md) to check existing UI primitives and cover spatial continuity, non-happy-path UI/URL states (empty, loading/optimistic, partial failure, overflow, refresh/Back), and UX-driven cross-end expectations.
-- **Visual Direction (`好不好看`)** → Also load [`references/cases/visual-design.md`](references/cases/visual-design.md) for 0→1 Greenfield UI or visual redesigns without a mature Design System. Skip on routine Brownfield UI features.
+- **Interactive UX & Clickable Prototyping** → Load [`references/cases/interactive-ux.md`](references/cases/interactive-ux.md) **whenever the Change adds or modifies any user-facing screen, layout, form, table, navigation, or interactive workflow** (Web, Desktop, Mobile, or rich TUI—both Greenfield and Brownfield). Use it routinely to give the user something directly visible and clickable (disposable HTML wireframe under `.cstack/sketches/`) so they can verify whether it is actually what they want and articulate requirements clearly, while covering existing UI primitives, spatial continuity, non-happy-path UI/URL states, and UX-driven cross-end expectations.
+- **Visual Direction & Style System** → Also load [`references/cases/visual-design.md`](references/cases/visual-design.md) for 0→1 Greenfield UI or visual redesigns without a mature Design System (aligning via a disposable HTML Style Tile under `.cstack/sketches/`). Skip on routine Brownfield UI features.
 - **Headless Backend / API / CLI** → Skip both UI cases.
-- **Scratch HTML sketch (when text is ambiguous):** Build a minimal single-file HTML sketch in scratch space (native CSS custom properties + realistic domain content, never Bootstrap CDN) to settle layout, state transitions, or visual tone, then capture all agreed rules in Section 3 so the spec stands alone once discarded.
 
 ## Exit Gate
 

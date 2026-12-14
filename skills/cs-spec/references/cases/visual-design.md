@@ -1,4 +1,4 @@
-# Spec Case: Visual Direction & Style System ("好不好看")
+# Spec Case: Visual Direction & Style System
 
 Load this case **only** when establishing, rethinking, or rescuing visual aesthetics:
 - **0→1 Greenfield UI** (no `DESIGN.md` or Design Token system exists yet);
@@ -39,11 +39,11 @@ Commit to concrete choices (not vague adjectives like *"modern and clean"*):
 4. **Motion & Tactile Restraint**:
    - Define where motion earns its keep: spatial orientation (drawer/popover origin), state confirmation, or choreographed hero reveal—banning gratuitous hover-scale bounces and sluggish `>300ms` transitions on everyday controls.
 
-## 3. Align via a Native CSS-Variable HTML Style Tile (Never Bootstrap)
+## 3. Align via a Token-Driven HTML Style Tile (No Opinionated UI Kits)
 
-Aesthetic choices are hard to judge in prose, and **Bootstrap CDN sketches actively pollute visual taste** toward generic admin templates.
+Aesthetic choices are hard to judge in prose, whereas **opinionated component kits like default Bootstrap pull visual taste toward generic admin templates**.
 
-- When proposing or comparing visual directions, create a single-file HTML **Style Tile / Visual Swatch** in scratch space using **native CSS Custom Properties** (`--bg-canvas`, `--bg-surface`, `--fg-primary`, `--accent`, font pairings, radius/border tokens) and **realistic domain data** (never `Lorem ipsum`).
+- When proposing or comparing visual directions, create a single-file HTML **Style Tile / Visual Swatch** at `.cstack/sketches/<change-slug>-visual.html` anchored on **semantic CSS Custom Properties / Design Tokens** (`--bg-canvas`, `--bg-surface`, `--fg-primary`, `--accent`, font pairings, radius/border tokens)—using either plain CSS or **Tailwind CSS** wired to those tokens—and **realistic domain data** (never `Lorem ipsum`).
 - Render a compact, representative slice (typography scale, color/surface swatches, primary/secondary buttons, and 1–2 realistic domain components in active/empty/status states) so the user can see, critique, and approve the exact visual feel before `/cs-build`.
 - Treat the scratch HTML file as disposable once agreed; record the approved visual pillars and token semantics into Change Section 3.
 

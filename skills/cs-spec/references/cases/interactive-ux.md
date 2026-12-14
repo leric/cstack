@@ -1,8 +1,8 @@
-# Spec Case: Interactive UX & Workflow Usability ("好不好用")
+# Spec Case: Interactive UX & Clickable Prototyping
 
 Load this case whenever the Change includes a **user-facing interactive interface** (Web, Desktop, Mobile, or rich TUI)—both on 0→1 Greenfield products and on routine Brownfield feature additions. Skip it for headless APIs, background jobs, CLIs, or pure visual re-skinning where interaction flows do not change.
 
-> **Why This Case Exists**: Step-by-step transaction lists (`1 -> 2 -> 3`) and happy-path `Given-When-Then` scenarios work well for backend APIs, but on the frontend they push coding agents toward **Interaction Slop**: modal fatigue, full-screen blocking spinners, lost scroll/selection context, flat 20-field database forms, and dead-end error toasts.
+> **Why This Case Exists**: Prose specs and happy-path `Given-When-Then` scenarios make it hard for users to picture whether an interface is actually what they want until code is already written—and push coding agents toward **Interaction Slop** (modal fatigue, blocking spinners, lost scroll/selection context, flat 20-field database forms, dead-end error toasts). Putting a concrete, clickable wireframe in front of the user early helps them think through and articulate real requirements before any production code is written.
 
 ---
 
@@ -47,6 +47,13 @@ Great interaction UX often depends on backend contract support. Without prescrib
 
 ## 4. Lightweight Flow & Wireframe Sketching
 
-When text leaves a layout or state transition hard to picture:
-- Build a minimal single-file HTML sketch in scratch space using clean semantic HTML and lightweight CSS (clicking through Empty / Loading / Active / Error states with vanilla JS if helpful).
-- Match the repository's existing component concepts rather than inventing conflicting widget patterns, and treat sketch markup strictly as a disposable alignment aid—persisting all agreed interaction rules into Change Section 3.
+Proactively build (or offer to build) a clickable wireframe whenever the Change involves:
+- a **new screen, workspace, dashboard, or major layout choice** (e.g., inline editing vs. split-pane vs. drawer vs. modal);
+- a **multi-step flow, complex form/editor, or dense table** using progressive disclosure;
+- **non-trivial state transitions** (Empty / Loading / Optimistic + Undo / Partial Error) where prose alone leaves spatial hierarchy or feedback placement ambiguous;
+- or the user asks to preview the layout/flow before coding.
+*(Skip sketching for minor single-field additions, copy changes, or routine tweaks inside an already-settled layout.)*
+
+How to sketch:
+- Build a minimal single-file HTML wireframe at `.cstack/sketches/<change-slug>-ux.html`—using **Bootstrap** (or another lightweight utility/component CSS, with minimal inline CSS fallback if offline) so you can focus purely on layout structure, hierarchy, and interactive state transitions (clicking through Empty / Loading / Active / Error states with vanilla JS) instead of hand-writing CSS styles.
+- Treat the wireframe strictly as a **disposable alignment aid** (never carry Bootstrap classes into production code or override the repo's Design System); persist all agreed interaction rules into Change Section 3 so the spec stands alone once the sketch is discarded.
