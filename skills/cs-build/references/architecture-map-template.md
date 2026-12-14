@@ -8,7 +8,7 @@ Keep every map a compact **Context Routing Index**, never a mirror of implementa
 
 ## Topology Rule: One Map or Two Maps? (Guided by CMP)
 
-Choose how many map files to maintain based on the repository's physical structure so single-domain tasks do not load irrelevant context (`Zero-Utility` noise):
+Choose how many map files to maintain based on the repository's physical structure so single-domain tasks do not load irrelevant, read-but-unused context (`Zero-Utility` noise):
 
 1. **Physically Separated Frontend & Backend** (e.g., `backend/` + `frontend/`, Monorepo `apps/api` + `apps/web`, or polyglot Go/Python + TypeScript):
    - Maintain **two Case-specific maps** (`backend-map.md` using Block A + `frontend-map.md` using Block B) and register a clear **Cross-End Seam / Contract pointer** in `.cstack/index.md` (using Block C, either inside `index.md` or a thin `seam-contracts.md`).

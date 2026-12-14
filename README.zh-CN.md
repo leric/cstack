@@ -58,7 +58,7 @@
 npx skills add leric/cstack
 ```
 
-或者直接将本仓库的 `skills/`（以及可选的 `agents/`、`rules/`）复制到你的 Agent 配置目录中。
+或者直接将本仓库的 `skills/`（以及可选的 `rules/`）复制到你的 Agent 配置目录中。
 
 ---
 

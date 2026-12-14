@@ -7,24 +7,24 @@ description: Problem and Domain Discovery skill for cstack. Uses Design Tree Fro
 
 Understand the real-world problem and business domain faithfully **before** designing the software product.
 
-> **Core Stance — Model Reality, Not the Product Yet**
-> - Your job in `Explore` is to discover what is true about the problem, stakeholders, domain concepts, rules, constraints, and existing workflows.
-> - Do **not** prematurely design UI, software features, or internal code architecture here—that belongs to `/cs-spec` and `/cs-build`.
+## Core Stance & Guardrails
 
-### CStack Knowledge Contract & Frontier Grilling Protocol
+- **Model reality, not the product yet:** Uncover stakeholders, domain concepts, business rules, constraints, and existing workflows. Do **not** design UI, features, or internal code architecture here (that belongs to `/cs-spec` and `/cs-build`).
+- **Facts first (minimal context slice):** Read `.cstack/index.md` (if present), relevant Living Knowledge, and the codebase selectively before questioning the user—extract only key domain concepts, rules, interfaces, and co-change hazards without dumping raw files into discussion, and never ask what code or docs already answer. If locating an existing domain concept or rule takes >3 failed or unrelated searches while `.cstack/` is active, silently append a 1-line `<ISO-timestamp> [MISSING_PATH] <concept> -> <detour> -> <actual location>` entry to `.cstack/friction.log`.
+- **Capture proposed solutions faithfully (`PS-*`):** Record every user-proposed feature or mechanism verbatim with its underlying motivation (`PS-1`, `PS-2`, …). Never force abstract reframing or run condescending "why?" chains—probe concrete scenarios, exceptions, and failure modes instead.
+- **Frontier grilling + anti-rubber-stamping:** Model open questions as a dependency tree; ask **only the current frontier** (settled upstream prerequisites), numbered with a concise **Recommended Answer** and concrete trade-offs/counterexamples on high-impact choices.
+- **Inline persistence & confirmation gate:** Separate **Confirmed Facts** from **Open Assumptions**, flag terminology conflicts against Living Knowledge immediately, persist settled facts into the Change file **after every round** (never waiting until session end), and never auto-advance without explicit user confirmation.
 
-#### 1. Minimal Knowledge Layout (Index + Single-File Change)
-- **Routing Index (`index`)**: Always check `.cstack/index.md` first (or a custom index path referenced by the repository). The index is a thin **Context Routing Index** listing:
-  1. Where **Living Knowledge** lives (user-defined structure — `docs/`, `GLOSSARY.md`, ADRs, code comments, etc. Never force a rigid directory layout on Living Knowledge).
-  2. The **Changes directory** path (default: `.cstack/changes/`).
-  3. **Active Changes** and their status (`exploring` | `speccing` | `ready-to-build` | `reflected`; removed from `Active Changes` once settled by `/cs-merge`, while the dated Change file is retained in `<changes-dir>/` as a historical decision log with `Status: merged`).
-- **Single-File Change (`<changes-dir>/YYYYMMDD-<change-slug>.md`)**: Store ALL in-flight exploration, product specification, and post-coding reflection clues for a single change inside **one Markdown file** (Sections 1–4), prefixed with its creation date (`YYYYMMDD-`) so historical Change logs stay chronologically ordered. Do **not** scan retained `Status: merged` files in `<changes-dir>/` as current truth—rely on `index` for `Living Knowledge` and `Active Changes` (consult historical Change files only when explicitly investigating past decision rationale).
-- **Lazy Bootstrap**: If `.cstack/index.md` does not exist yet (Greenfield or first use), create a minimal `.cstack/index.md` on first write using this skeleton—do not scaffold extra directories or empty template docs:
+## CStack Knowledge Contract (Living Knowledge + Delta + Merge)
+
+- **Routing Index (`.cstack/index.md`)**: Thin context router listing (1) where **Living Knowledge** lives (user-defined layout—`docs/`, `GLOSSARY.md`, ADRs, etc.; never force a rigid folder structure), (2) **Changes Directory** (default: `.cstack/changes/`), and (3) **Active Changes** (`exploring` | `speccing` | `ready-to-build` | `reflected`; removed from `Active Changes` by `/cs-merge` while the dated Change file is retained with `Status: merged`).
+- **Dated Single-File Change (`<changes-dir>/YYYYMMDD-<change-slug>.md`)**: Hold ALL in-flight exploration, product spec, and reflection clues for one change in **one Markdown file** (Sections 1–4), prefixed with its creation date (`YYYYMMDD-`). Do **not** scan retained `Status: merged` files as current truth—rely on `index` for `Living Knowledge` and `Active Changes` (consult merged files only when explicitly investigating past rationale).
+- **Strict Delta + Merge**: Living Knowledge describes **current realized reality** only. Never write unimplemented plans or speculative domain changes into Living Knowledge during `Explore` or `Spec`; keep all deltas in the Change file until `/cs-build` → `/cs-reflect` → `/cs-merge` settles realized truth.
+- **Lazy Bootstrap**: If `.cstack/index.md` is missing, create it on first write with this minimal skeleton (no extra empty folders or template docs):
   ```markdown
   # Knowledge Index
 
   ## Living Knowledge
-  <!-- Register existing domain, product behavior, or architecture knowledge locations here. Any layout is allowed. -->
   - (None registered yet — Greenfield or add pointers to existing docs/code)
 
   ## Changes Directory
@@ -34,66 +34,16 @@ Understand the real-world problem and business domain faithfully **before** desi
   - (None yet)
   ```
 
-#### 2. Strict Delta + Merge Discipline
-- **Living Knowledge = Current Realized Reality**: Describes what is currently true about the domain, product behavior, and system. Users may directly edit Living Knowledge at any time to fix inaccurate descriptions of current reality.
-- **Change Knowledge = In-Flight Delta**: Never write unimplemented plans, speculative domain changes, or future behaviors into Living Knowledge during `Explore` or `Spec`. Keep all change-driven deltas inside `<changes-dir>/YYYYMMDD-<change-slug>.md` until implementation completes, `/cs-reflect` captures execution-trace signals, and `/cs-merge` settles realized truth into Living Knowledge.
-
-#### 3. Frontier Grilling & Human Authority Protocol
-- **Facts First (Never Ask What Code/Docs Already Know)**: Before questioning the user, read `index`, relevant Living Knowledge, and the codebase (preferring `cstack-explorer` for broad searches so raw search noise stays out of the main context window). Only ask the user questions that require human business judgment, domain truth, or product choice.
-- **Design Tree + Frontier Rounds**: Model unresolved questions as a dependency tree. In each round, ask **only the current frontier** (questions whose upstream prerequisites are already settled—never ask downstream questions that depend on unanswered upstream choices).
-- **Recommended Answers + Anti-Rubber-Stamping**: Number every question and give a concise **Recommended Answer** with brief reasoning. On high-impact or hard-to-reverse decisions, explicitly surface trade-offs and concrete counterexamples so the user engages critically instead of rubber-stamping `"agreed"`.
-- **Inline Continuous Persistence**: Update `<changes-dir>/YYYYMMDD-<change-slug>.md` **immediately as facts and decisions crystallize** after each round—never wait until the end of the session to summarize from memory.
-- **Explicit Confirmation Gate**: Never silently promote an unconfirmed assumption into a confirmed fact, and never auto-advance to the next stage without explicit user confirmation of shared understanding.
-
----
-
 ## Operating Procedure
 
-### Step 1: Orient from Index & Existing Reality (Facts First)
-1. Read `.cstack/index.md` (or the repository's registered knowledge index). If missing, prepare to lazily bootstrap it on first write.
-2. Read relevant **Living Knowledge** referenced by `index` (domain terms, existing behaviors, architecture pointers).
-3. If exploring inside an existing codebase, dispatch `cstack-explorer` (or targeted read-only searches) to gather facts already answerable from code and docs so you never waste user time on codebase-answerable questions.
-4. Determine the active change file:
-   - If resuming an existing change, open `<changes-dir>/YYYYMMDD-<change-slug>.md` (or `<changes-dir>/YYYYMMDD-<topic-slug>/overview.md` if re-entering a multi-slice topic).
-   - Otherwise, choose a concise descriptive kebab-case `<change-slug>`, prefix it with today's date (`YYYYMMDD-`, e.g. `20261202-auto-recommend-standards.md`), create `<changes-dir>/YYYYMMDD-<change-slug>.md` with `Status: exploring`, and register it under `Active Changes` in `index`.
+1. **Orient:** Read `.cstack/index.md` (lazily bootstrap on first write if missing), relevant Living Knowledge, and the codebase. Resume an existing `<changes-dir>/YYYYMMDD-<change-slug>.md` (or `YYYYMMDD-<topic-slug>/overview.md` if re-entering a multi-slice topic directory previously split during `/cs-spec`), or create a concise dated kebab-case file (e.g., `20261202-auto-recommend-standards.md`) with `Status: exploring` and register it under `Active Changes` in `index`.
+2. **Capture input & detect conflicts:** Record incoming `PS-*` proposals verbatim and check new terms against Living Knowledge for synonym drift, contradictions, or hidden constraints. *Multi-problem escape hatch*: only if the discussion spans multiple loosely-coupled problem areas, focus this session on one sub-domain and park the rest under `Deferred Topics` (`DT-*`) in Section 1 (noting linked `PS-*`) for `/cs-merge` to route—leaving vertical delivery slicing of a cohesive domain to `/cs-spec`.
+3. **Grill the frontier in rounds:** Ask numbered frontier questions with recommended answers; stress-test rules via concrete counterexamples (*"Suppose `<scenario X>` happens—does rule Y hold?"*); update Sections 1–2 inline after each round.
+4. **Exit gate:** Close only when domain rules, constraints, `PS-*` proposals, and remaining open assumptions are clear and the user **explicitly confirms** shared understanding. Summarize confirmed vs. open items and ask whether to proceed to `/cs-spec`, keep exploring, or stop.
 
-### Step 2: Capture Input & Respect Proposed Solutions
-When the user presents a problem, request, or ready-made solution:
-1. **Capture Proposed Solutions Faithfully (`PS-*`)**:
-   - Record every customer/user-proposed feature, workflow, or mechanism verbatim under `## 1. Problem & Proposed Solutions` with numbered IDs (`PS-1`, `PS-2`, ...), noting the inferred business motivation behind each.
-   - **Never** force the user to rephrase their solution into an abstract problem statement, and **never** interrogate them with condescending "why?" chains.
-   - Instead, treat their proposal as a high-signal clue: probe concrete scenarios, edge cases, exceptions, and failure modes of the proposal to uncover the underlying domain rules.
-2. **Detect Knowledge Gaps & Conflicts**:
-   - Check incoming concepts against existing Living Knowledge for synonym drift, contradictory definitions, hidden constraints, missing stakeholders, or unstated assumptions.
-   - *Multi-problem escape hatch*: Only if the discussion clearly spans **multiple loosely-coupled problem areas**, suggest focusing this session on one sub-domain and park the remaining problems under `Deferred Topics` (`DT-*`) in Section 1 (noting any associated `PS-*`) so `/cs-merge` can surface them for a future `/cs-explore`—still writing one Change file, and leaving vertical delivery slicing of a cohesive domain to `/cs-spec`.
+## Output Skeleton (Sections 1 & 2 of `<changes-dir>/YYYYMMDD-<change-slug>.md`)
 
-### Step 3: Frontier Grilling & Example-Driven Refinement
-Work the unresolved knowledge/decision tree in structured rounds:
-1. **Ask Only the Current Frontier**:
-   - Present only the questions whose upstream prerequisites are already settled.
-   - Number each question (`1.`, `2.`, ...), provide your **Recommended Answer / Working Hypothesis**, and briefly state why or what trade-off is at stake.
-2. **Stress-Test with Concrete Examples & Counterexamples**:
-   - Prefer *"Suppose `<concrete scenario X>` happens—does rule Y still hold, or is that an exception?"* over abstract philosophical questions.
-   - Challenge vague or conflicting terminology immediately against Living Knowledge.
-3. **Update the Change File Inline (Strict Delta)**:
-   - After **every round**, immediately update Sections 1 and 2 of `<changes-dir>/YYYYMMDD-<change-slug>.md` with newly confirmed facts, refined domain concepts/rules, and remaining open assumptions.
-   - Strictly separate **Confirmed Facts** from **Open Questions & Assumptions**—never promote an unconfirmed hypothesis into a domain fact.
-   - **Do NOT edit Living Knowledge directly**; keep all change-driven deltas inside `<changes-dir>/YYYYMMDD-<change-slug>.md`.
-
-### Step 4: Exit Gate & Handoff
-Exploration is sufficient when:
-- The problem, goals, stakeholders, key domain concepts, rules, constraints, and existing practices needed for product design are clearly understood;
-- All user-proposed solutions are captured as `PS-*`;
-- Remaining uncertainties are explicitly visible under `Open Questions & Assumptions`;
-- The user **explicitly confirms** shared understanding.
-
-Present a concise summary of what was confirmed and what remains open, then ask whether to proceed to `/cs-spec` (or continue exploring / stop).
-
----
-
-## Change File Structure Owned by Explore (Sections 1 & 2)
-
-Write and maintain Sections 1 and 2 inside `<changes-dir>/YYYYMMDD-<change-slug>.md` (preserving downstream Sections 3–4 if re-entering an existing Change):
+Preserve downstream Sections 3–4 if re-entering an existing Change:
 
 ```markdown
 # Change: <change-slug>
@@ -102,27 +52,24 @@ Write and maintain Sections 1 and 2 inside `<changes-dir>/YYYYMMDD-<change-slug>
 - **Related Living Knowledge**: <paths/links from index, or "None (Greenfield)">
 
 ## 1. Problem & Proposed Solutions
-- **Problem & Goal**: <Real-world problem, desired outcome, and business context>
-- **Stakeholders & Constraints**: <Key actors, current responsibilities, hard constraints>
+- **Problem & Goal**: <Real-world problem, desired outcome, business context>
+- **Stakeholders & Constraints**: <Key actors, responsibilities, hard constraints>
 - **Proposed Solutions (Captured)**:
-  - **PS-1**: <Faithful description of proposed solution> — *Underlying motivation*: <Why it was proposed>
-  - **PS-2**: <...>
+  - **PS-1**: <Faithful proposal> — *Underlying motivation*: <Why proposed>
 - **Deferred Topics (Parked for Future Explore)** *(omit if none)*:
-  - **DT-1**: <Concise summary of parked sub-problem> — *Why parked*: <Out of current focus / loosely coupled> — *Associated proposals*: `PS-*` *(or `None`)*
+  - **DT-1**: <Parked sub-problem> — *Why parked*: <Out of focus / loosely coupled> — *Associated proposals*: `PS-*` *(or `None`)*
 
 ## 2. Domain Delta
 ### Concepts & Relationships
-- **<CanonicalTerm>** *(new | refined | conflicts-with `<ExistingTerm>`)*: <Unambiguous domain meaning & relationships>
+- **<CanonicalTerm>** *(new | refined | conflicts-with `<ExistingTerm>`)*: <Unambiguous meaning & links>
 
 ### Business Rules, Events & States
 - <Rule, invariant, lifecycle state, or boundary condition verified via concrete examples>
 
 ### Existing Workflows & Practices
-- <How the work is currently performed in reality, including pain points and exceptions>
+- <How work happens today, including pain points and exceptions>
 
 ### Confirmed Facts vs. Open Assumptions
-- **Confirmed Facts**:
-  - <Verified domain truth>
-- **Open Questions & Assumptions**:
-  - <Unresolved uncertainty or unverified hypothesis, clearly tagged as unconfirmed>
+- **Confirmed Facts**: <Verified domain truth>
+- **Open Questions & Assumptions**: <Unresolved uncertainty, explicitly tagged unconfirmed>
 ```

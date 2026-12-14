@@ -16,7 +16,7 @@ Every actionable `found` check produces a structured **`[R-*]` Refactor Proposal
 
 Evidence includes:
 - A relevant helper, schema, UI primitive, query key, test, registry, or implementation was found only after avoidable broad searching.
-- Related artifacts had to change together (including mutation → query-cache invalidation closures, URL search-param ↔ view state bindings, theme/i18n token sets, or ungenerated Backend ↔ Frontend contract seams) but were not connected by naming, placement, imports, key factories, tests, Semantic Comments / Closure Indexes, or an Architecture Map.
+- Related artifacts had to change together (including mutation → query-cache invalidation closures, URL search-param ↔ view state bindings, theme/i18n token sets, or ungenerated Backend ↔ Frontend contract seams) but were not connected by naming, placement, imports, key factories, tests, Semantic Comments / Closure Indexes (comments stating non-obvious invariants or pointing to non-local co-changing files), or an Architecture Map.
 - A misleading route pointed to the wrong owner or almost caused an existing capability or UI primitive to be reimplemented.
 - The same sibling location was missed more than once during the task.
 
@@ -42,7 +42,7 @@ Evidence includes:
 - Raw backend transport DTOs penetrated deep into UI components, or backend domain/permission conditionals were duplicated in frontend JSX instead of projected across the contract.
 - Computable derived UI state or URL/server-cache truth was copied into local state and synchronized via `useEffect`.
 - Tests passed through a direct route that production code must not copy (or JSDOM unit tests were treated as visual/browser proof when CSS layout, stacking, or hydration changed).
-- The patch weakened dependency direction, public contract semantics, or introduced an excuse comment justifying a shortcut.
+- The patch weakened dependency direction, public contract semantics, or introduced an excuse comment (justifying a shortcut instead of fixing it).
 
 **Future risk**: Later changes must reason about internals the boundary was meant to hide, or copy the bypass.
 
@@ -61,7 +61,7 @@ Creating or redrawing a boundary or changing port/contract semantics is **what-l
 Evidence includes:
 - Similar logic exists in multiple locations with no canonical owner.
 - The same UI/domain state truth is duplicated across competing hosts (URL params, server query cache, client store, and local component state) with no clear Single Source of Truth.
-- A shared UI component accumulated ad-hoc boolean mode props across screens (`Wrong-shape Risk`), or components escalated magic `z-index` / overlay rules without a shared elevation owner.
+- A shared UI component accumulated ad-hoc boolean mode props across screens (`Wrong-shape Risk`: an abstraction built around the wrong seam that later work must route around), or components escalated magic `z-index` / overlay rules without a shared elevation owner.
 - A new helper appears reusable but its current placement was chosen for convenience.
 - A rule spans modules (or spans Backend and Frontend) and no existing entity, policy, service, contract, state host, or Architecture Map names an owner.
 - Different consumers resolve the same decision independently.

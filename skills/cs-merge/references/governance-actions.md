@@ -22,7 +22,7 @@ Read **only** those files/sections. Never scan untouched Living Knowledge direct
 - Durable new structural routes, Use Cases, Ports, or State/Cache Owners (`4.3 Structural Routes`) in a registered Architecture Map;
 - Non-obvious constraints or *Why* uncovered during execution (`4.3 Spec Deviations & Hidden Why`).
 
-**Anti-Slop Guardrails (`P1: Knowledge belongs where it is best expressed`)**:
+**Anti-Slop Guardrails (Knowledge belongs where it is best expressed)**:
 - **Never restate code**: Do not document function signatures, class fields, file-by-file diffs, or control flow already readable from code and types.
 - **Write current state, not history**: Integrate facts directly into the canonical prose/table as present-tense truth. Never append dated changelog blurbs (*"In PR #42 we changed X to Y"*—that belongs to `git log`).
 - **Bootstrap lazily on Greenfield**: If `.cstack/index.md` has no suitable Living Knowledge target yet and a durable domain/behavior truth must be promoted out of the Change log, propose creating **one** minimal user-named file (e.g., `docs/domain.md` or `GLOSSARY.md`) and registering it in `.cstack/index.md`—never scaffold empty doc trees.
@@ -48,7 +48,7 @@ Read **only** those files/sections. Never scan untouched Living Knowledge direct
 **When to propose**:
 - Adding a new note or exception leaves a touched section with **3+ piecemeal caveats, edge-case footnotes, or layered patches** (`4.3 Exception Hotspots`);
 - Multiple bullets repeat variations of one underlying domain rule;
-- A prose paragraph acts as a fragile manual checklist that could be enforced mechanically (`CMP Check`).
+- A prose paragraph acts as a fragile manual checklist that could be enforced mechanically (the CMP `Check` move: sinking prose rules into static types, tests, or lint).
 
 **Execution rule**:
 - Rewrite the cluttered passage into a **single tighter domain principle or compact decision table** with lower reading cost than the prior text;
@@ -66,7 +66,7 @@ Propose `PRUNE` (direct deletion of a bullet, paragraph, or obsolete doc entry) 
    - Old rule superseded once a `RESOLVE` conflict or new Product Spec replaces it.
 3. **Internalized into Code (`已被代码内化`)**:
    - Prose guardrails that existed only to compensate for missing structure (e.g., *"When editing A, always update B"*, *"Callers must normalize X before calling Y"*, `4.3 Code-Internalized Guardrails`) where the final code now enforces the invariant mechanically via encapsulation, static types/exhaustive unions, contract/unit tests, or lint/dependency checks. Once code expresses it reliably, keeping the prose creates future drift risk—delete it.
-   - *Guardrail*: Fragile visual/CSS layout preconditions (e.g., stacking context, `overflow`, or sticky-scroll invariants) and ungenerated cross-repo contract rules that are **not** mechanically guarded by types, lints, or automated E2E/visual tests are **not** `Code-Internalized` merely because current styling renders properly—preserve them as concise local `Semantic Comments` or Living Knowledge.
+   - *Guardrail*: Fragile visual/CSS layout preconditions (e.g., stacking context, `overflow`, or sticky-scroll invariants) and ungenerated cross-repo contract rules that are **not** mechanically guarded by types, lints, or automated E2E/visual tests are **not** `Code-Internalized` merely because current styling renders properly—preserve them as concise in-code invariant comments (`Semantic Comments`) or Living Knowledge.
 
 **Safety check**: If a `4.3 Code-Internalized Guardrails` clue relied on a refactor that was later reverted before merge, **do not prune**—downgrade or drop the proposal and explain why.
 

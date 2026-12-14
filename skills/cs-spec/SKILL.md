@@ -5,138 +5,61 @@ description: Product Design and Behavior Specification skill for cstack. Creativ
 
 # `/cs-spec` — Product Design & Behavior Specification
 
-Design how the target working system *should* operate based on domain reality and product goals—defining responsibilities, workflows, external behaviors, and explicit boundaries.
+Design how the target system *should* work based on domain reality and product goals—defining responsibilities, workflows, external observable behaviors, and explicit boundaries.
 
-> **Core Stance — Design the Product, Not a Mirror of Legacy Reality**
-> - Unlike `Explore` (which models reality faithfully), `Spec` is a **creative design** activity: you may reorganize workflows, redefine responsibilities across humans, software, and AI agents, and introduce new product abstractions.
-> - Specify **external observable behaviors**, not internal code structure, fragile file paths, or implementation mechanisms (those belong to `/cs-build`).
+## Core Stance & Guardrails
 
-### CStack Knowledge Contract & Frontier Grilling Protocol
+- **Design the product, not a mirror of legacy reality:** Unlike `/cs-explore`, `Spec` is creative design—reshape workflows, redistribute responsibilities across Users, Software, AI Agents, and External Systems, and introduce cleaner product abstractions.
+- **External observable behavior only:** Specify observable outcomes, state transitions, permissions, failure semantics, and acceptance scenarios—**never** internal code structure, fragile file paths, or implementation mechanics (those belong to `/cs-build`).
+- **Facts first & Brownfield fast-path:** Read `.cstack/index.md`, relevant Living Knowledge, and any existing Change file first *(if resuming a multi-slice `YYYYMMDD-<topic-slug>/overview.md` for its next queued slice, read [`references/multi-slice.md`](references/multi-slice.md))*. On a small, well-understood Brownfield change invoked directly without `/cs-explore`, inspect the repo, create `<changes-dir>/YYYYMMDD-<change-slug>.md`, register it in `index`, and fill concise Sections 1–2 inline (`## 1. Problem & Proposed Solutions`: Problem/Goal, Stakeholders/Constraints, `PS-*` Proposed Solutions; `## 2. Domain Delta`: Concepts, Business Rules, Confirmed Facts vs. Open Assumptions); if unfamiliar domain rules or major terminology conflicts surface, pause and recommend `/cs-explore`.
+- **Frontier grilling & inline persistence:** Ask only the current decision frontier—unresolved questions whose upstream prerequisites are already settled—numbered with concise Recommended Answers and trade-offs. Clearly separate Confirmed Facts, Product Design Choices, and Unvalidated Hypotheses. Persist settled choices into Section 3 after every round. *Oversized-solution escape hatch*: only if the designed solution is too large for a single `/cs-build`, read [`references/multi-slice.md`](references/multi-slice.md) to propose upgrading to a `YYYYMMDD-<topic-slug>/` directory (`overview.md` + just-in-time active slice).
+- **Mandatory `PS-*` Solution Coverage & `Out of Scope`:** Account for **every** `PS-*` (**Proposed Solution** captured in Section 1, or assigned to this slice in `overview.md`) using one of five dispositions (`Fulfilled as proposed`, `Met via alternative`, `Adjusted / Dropped (agreed)`, `Deferred (Slice N / DT-*)` where `DT-*` is a Deferred Explore Topic, or `Unresolved`)—**never silently drop a user proposal**. Explicitly list excluded features, edge cases, and later-slice items under `Out of Scope`.
 
-#### 1. Minimal Knowledge Layout (Index + Single-File Change)
-- **Routing Index (`index`)**: Always check `.cstack/index.md` first (or a custom index path referenced by the repository). The index is a thin **Context Routing Index** listing:
-  1. Where **Living Knowledge** lives (user-defined structure — `docs/`, `GLOSSARY.md`, ADRs, code comments, etc. Never force a rigid directory layout on Living Knowledge).
-  2. The **Changes directory** path (default: `.cstack/changes/`).
-  3. **Active Changes** and their status (`exploring` | `speccing` | `ready-to-build` | `reflected`; removed from `Active Changes` once settled by `/cs-merge`, while the dated Change file is retained in `<changes-dir>/` as a historical decision log with `Status: merged`).
-- **Single-File Change (`<changes-dir>/YYYYMMDD-<change-slug>.md`)**: Store ALL in-flight exploration, product specification, and post-coding reflection clues for a single change inside **one Markdown file** (Sections 1–4), prefixed with its creation date (`YYYYMMDD-`) so historical Change logs stay chronologically ordered. *(Only when a designed solution is too large for one `/cs-build`, upgrade on demand per [`references/multi-slice.md`](references/multi-slice.md).)* Do **not** scan retained `Status: merged` files in `<changes-dir>/` as current truth—rely on `index` for `Living Knowledge` and `Active Changes`.
-- **Lazy Bootstrap**: If `.cstack/index.md` does not exist yet (Greenfield or first use), create a minimal `.cstack/index.md` on first write using this skeleton—do not scaffold extra directories or empty template docs:
-  ```markdown
-  # Knowledge Index
+## CStack Knowledge Contract (Living Knowledge + Delta + Merge)
 
-  ## Living Knowledge
-  <!-- Register existing domain, product behavior, or architecture knowledge locations here. Any layout is allowed. -->
-  - (None registered yet — Greenfield or add pointers to existing docs/code)
+- **Routing Index (`.cstack/index.md`)**: Thin context router listing (1) **Living Knowledge** locations (user-defined layout), (2) **Changes Directory** (default: `.cstack/changes/`), and (3) **Active Changes** (`exploring` | `speccing` | `ready-to-build` | `reflected`; removed from `Active Changes` by `/cs-merge` while the dated file is retained with `Status: merged`).
+- **Dated Single-File Change (`<changes-dir>/YYYYMMDD-<change-slug>.md`)**: Hold ALL in-flight exploration, product spec, and reflection clues in **one Markdown file** (Sections 1–4), prefixed with `YYYYMMDD-` *(upgraded to `YYYYMMDD-<topic-slug>/` only per `references/multi-slice.md`)*. Do **not** scan retained `Status: merged` files as current truth. Set status to `speccing` on entry and `ready-to-build` on confirmation (mirroring status in `index`).
+- **Strict Delta + Merge**: Living Knowledge describes **current realized reality** only. Never edit Living Knowledge directly or pre-plan doc updates during `Spec`; keep all deltas in the Change file until `/cs-merge`.
+- **Lazy Bootstrap** *(when invoked directly)*: If `.cstack/index.md` is missing, create it on first write with `# Knowledge Index` (`## Living Knowledge`, `## Changes Directory` → `.cstack/changes/`, `## Active Changes`)—no extra empty folders or template docs.
 
-  ## Changes Directory
-  - Path: `.cstack/changes/`
+## On-Demand UI Cases & Disposable HTML Sketches
 
-  ## Active Changes
-  - (None yet)
-  ```
+- **Interactive UX (`好不好用`)** → Load [`references/cases/interactive-ux.md`](references/cases/interactive-ux.md) to check existing UI primitives and cover spatial continuity, non-happy-path UI/URL states (empty, loading/optimistic, partial failure, overflow, refresh/Back), and UX-driven cross-end expectations.
+- **Visual Direction (`好不好看`)** → Also load [`references/cases/visual-design.md`](references/cases/visual-design.md) for 0→1 Greenfield UI or visual redesigns without a mature Design System. Skip on routine Brownfield UI features.
+- **Headless Backend / API / CLI** → Skip both UI cases.
+- **Scratch HTML sketch (when text is ambiguous):** Build a minimal single-file HTML sketch in scratch space (native CSS custom properties + realistic domain content, never Bootstrap CDN) to settle layout, state transitions, or visual tone, then capture all agreed rules in Section 3 so the spec stands alone once discarded.
 
-#### 2. Strict Delta + Merge Discipline
-- **Living Knowledge = Current Realized Reality**: Describes what is currently true about the domain, product behavior, and system. Users may directly edit Living Knowledge at any time to fix inaccurate descriptions of current reality.
-- **Change Knowledge = In-Flight Delta**: Never write unimplemented plans, speculative domain changes, or future behaviors into Living Knowledge during `Explore` or `Spec`. Keep all change-driven deltas inside `<changes-dir>/YYYYMMDD-<change-slug>.md` until implementation completes, `/cs-reflect` captures execution-trace signals, and `/cs-merge` settles realized truth into Living Knowledge.
+## Exit Gate
 
-#### 3. Frontier Grilling & Human Authority Protocol
-- **Facts First (Never Ask What Code/Docs Already Know)**: Before questioning the user, read `index`, relevant Living Knowledge, and the codebase (preferring `cstack-explorer` for broad searches so raw search noise stays out of the main context window). Only ask the user questions that require human business judgment, domain truth, or product choice.
-- **Design Tree + Frontier Rounds**: Model unresolved questions as a dependency tree. In each round, ask **only the current frontier** (questions whose upstream prerequisites are already settled—never ask downstream questions that depend on unanswered upstream choices).
-- **Recommended Answers + Anti-Rubber-Stamping**: Number every question and give a concise **Recommended Answer** with brief reasoning. On high-impact or hard-to-reverse decisions, explicitly surface trade-offs and concrete counterexamples so the user engages critically instead of rubber-stamping `"agreed"`.
-- **Inline Continuous Persistence**: Update `<changes-dir>/YYYYMMDD-<change-slug>.md` **immediately as facts and decisions crystallize** after each round—never wait until the end of the session to summarize from memory.
-- **Explicit Confirmation Gate**: Never silently promote an unconfirmed assumption into a confirmed fact, and never auto-advance to the next stage without explicit user confirmation of shared understanding.
+Close only when behaviors, edge cases, `PS-*` coverage, Product Decisions, and `Out of Scope` are unambiguous and the user **explicitly confirms** the spec. Set status to `ready-to-build` (in the Change file and `.cstack/index.md`), summarize the spec, and ask whether to proceed to `/cs-build`.
 
----
+## Output Skeleton (Section 3 of `<changes-dir>/YYYYMMDD-<change-slug>.md`)
 
-## Operating Procedure
-
-### Step 1: Load Context & Brownfield Fast-Path Check
-1. Read `.cstack/index.md` (or the repository's registered knowledge index) and relevant **Living Knowledge**.
-2. Open the active Change file `<changes-dir>/YYYYMMDD-<change-slug>.md` if one already exists from `/cs-explore` *(if resuming a multi-slice `<changes-dir>/YYYYMMDD-<topic-slug>/overview.md` for its next queued slice, read [`references/multi-slice.md`](references/multi-slice.md))*.
-3. **Brownfield Fast-Path (Direct Spec Invocation)**:
-   - If invoked directly without a prior `Explore` session on a **small, well-understood incremental change**: inspect Living Knowledge and the codebase (using `cstack-explorer` for broad lookups), create `<changes-dir>/YYYYMMDD-<change-slug>.md` (prefixed with today's date + concise kebab-case slug, e.g. `20261202-export-csv-filter.md`), register it in `index`, and fill in concise Sections 1 and 2 (including any user-proposed `PS-*`) inline.
-   - If you uncover unfamiliar domain rules, major terminology conflicts, or deep hidden constraints: **pause and recommend switching to `/cs-explore`** before locking product behavior.
-4. **Select On-Demand Product Spec Case(s) (Zero Bloat for Headless Tasks)**:
-   - **Interactive UX & Usability (`好不好用`)** → When the Change includes a user-facing interactive interface, read [`references/cases/interactive-ux.md`](references/cases/interactive-ux.md) to check existing UI primitives first and specify spatial continuity, optimistic/undo ergonomics, progressive disclosure, complete UI/URL state matrices, and UX-driven cross-end expectations.
-   - **Visual Direction & Style System (`好不好看`)** → When establishing **0→1 Greenfield UI**, **visual redesigns**, **brand/showcase pages**, or **a new visual language** (no mature `DESIGN.md` / Design Token system exists yet), also read [`references/cases/visual-design.md`](references/cases/visual-design.md) to lock purpose-calibrated tone/density, typography/surface/color pillars, and explicit visual anti-slop guardrails. **Skip `visual-design.md`** on routine Brownfield feature tasks that inherit an already-settled Design System.
-   - **Headless Backend / API / CLI / Batch** → Skip both UI cases.
-5. Set the Change file status to `speccing` (and reflect it in `index`).
-
-### Step 2: Product Model & Responsibility Frontier Grilling
-Work the unresolved product design choices in structured **Design Tree + Frontier** rounds:
-1. **Product Model & Responsibilities**:
-   - Propose how domain concepts should be shaped into product abstractions and how responsibilities divide across **Users**, **Software** (including Client UX vs. Server Authority when full-stack), **AI Agents**, and **External Systems**.
-   - Define target workflows, decision points, handoffs, and authority/permission rules (plus usability mechanics when `interactive-ux.md` applies, and visual tone/token pillars when `visual-design.md` applies).
-   - *Oversized-solution escape hatch*: Only if the designed solution is clearly too large for a single `/cs-build`, read [`references/multi-slice.md`](references/multi-slice.md) to propose upgrading into a `YYYYMMDD-<topic-slug>/` directory (`overview.md` + just-in-time active slice).
-2. **Compare Candidates & Surface Trade-offs**:
-   - Explicitly distinguish **Confirmed Domain Facts** (from Section 2), **Product Design Choices**, and **Unvalidated Product Hypotheses**.
-   - When a candidate product design deviates from a user's original `PS-*`, explain the trade-off transparently rather than silently overwriting it.
-3. **Sketch the Current Choice in HTML When Helpful**:
-   - When text leaves a layout, state transition, or visual aesthetic hard to judge, build a minimal single-file HTML sketch in scratch space showing only what helps resolve the current choice:
-     - *Visual Style Tile (`visual-design.md` active)*: Use **native CSS Custom Properties** (`--bg-*`, `--fg-*`, `--accent`, font pairings) and realistic domain content—**never Bootstrap CDN**—so the user can inspect real typography, surface contrast, and tone.
-     - *Flow / Layout Wireframe (`interactive-ux.md` only)*: Use clean semantic HTML, minimal CSS aligned with the repository's existing component idioms, and light vanilla JavaScript if clicking through states helps.
-   - Discuss and revise the sketch as needed. Treat depicted choices as proposals until confirmed, and treat scratch HTML files strictly as disposable aids. Write all agreed behaviors, state rules, visual pillars, and rationale into Section 3 so the Change stands on its own after the sketch is discarded.
-4. **Update Section 3 Inline**:
-   - Immediately persist settled product decisions, behaviors, and boundaries into `<changes-dir>/YYYYMMDD-<change-slug>.md` after each round. **Do NOT edit Living Knowledge directly** (strict Delta + Merge).
-
-### Step 3: Lock Behavior Spec, Solution Coverage & Out of Scope
-Before closing `Spec`, ensure Section 3 of `<changes-dir>/YYYYMMDD-<change-slug>.md` completely covers:
-1. **External Behavior & Acceptance Scenarios**:
-   - Express key capabilities, state transitions, edge cases, failure/error semantics, and acceptance criteria using clear natural language, concrete examples, and Given-When-Then where helpful (do not force rigid Gherkin boilerplate).
-   - When `interactive-ux.md` applies, cover non-happy-path UI states (empty, loading/optimistic, partial failure, overflow, URL/refresh/Back behavior) and UX-driven cross-end expectations; when `visual-design.md` applies, record the approved visual pillars/token semantics and explicit visual anti-slop guardrails.
-   - Focus strictly on **externally observable behavior and visual/interaction contracts** so downstream design and verification test real product intent rather than internal implementation details.
-2. **Mandatory Solution Coverage (`PS-*`)**:
-   - Account for **every** `PS-*` recorded in Section 1 (or, for a multi-slice Change, every `PS-*` assigned to this slice in `overview.md`, referencing `overview.md` for proposals assigned to later slices or parked `DT-*`) using one of five dispositions:
-     - `Fulfilled as proposed`
-     - `Met via alternative` *(explain how it achieves the underlying motivation)*
-     - `Adjusted / Dropped (agreed)` *(record agreed rationale)*
-     - `Deferred (Slice N / DT-*)` *(explicitly assigned to a queued slice in `overview.md` or parked under an Explore Deferred Topic `DT-*`)*
-     - `Unresolved` *(must be settled or explicitly deferred before `/cs-build`)*
-   - **Never silently drop an important customer/user proposal.**
-3. **Explicit `Out of Scope` Refusal List**:
-   - Explicitly list excluded capabilities, edge cases, non-goals, and (for multi-slice Changes) capabilities deferred to later slices in `overview.md`—this is the primary guardrail against scope creep during `/cs-build`.
-   - Do **not** pre-plan documentation updates here; mapping realized changes back into Living Knowledge belongs to `/cs-merge`.
-
-### Step 4: Exit Gate & Handoff
-Specification is complete when:
-- Target product behaviors, edge cases, and acceptance scenarios are unambiguous enough to drive `/cs-build`;
-- Every important `PS-*` has an explicitly agreed disposition in `Solution Coverage`;
-- Key Product Decisions and `Out of Scope` boundaries are recorded;
-- Open product questions that affect the handoff are resolved in Section 3 or explicitly deferred with the user's agreement;
-- The user **explicitly confirms** the specification.
-
-Upon confirmation, update the Change file status to `ready-to-build` (and update `index`), then summarize the finalized spec and ask whether to proceed to `/cs-build`.
-
----
-
-## Change File Structure Owned by Spec (Section 3)
-
-Write and maintain Section 3 inside the **same** `<changes-dir>/YYYYMMDD-<change-slug>.md` file (preserving Section 4 `Reflection & Merge Handoff` if re-entering an existing Change; for upgraded multi-slice topics, follow [`references/multi-slice.md`](references/multi-slice.md)):
+Preserve Section 4 if re-entering an existing Change *(for multi-slice topics, follow [`references/multi-slice.md`](references/multi-slice.md))*:
 
 ```markdown
 ## 3. Product Design & Behavior Spec
 
 ### Product Model & Responsibilities
-- **Product Abstractions**: <Concepts introduced or reshaped for the product>
-- **Role Division**: <What Users, Software, AI Agents, and External Systems are each responsible for>
+- **Product Abstractions**: <Concepts introduced or reshaped>
+- **Role Division**: <What Users, Software (Client vs. Server), AI Agents, and External Systems own>
 
 ### Target Workflows
-1. <Step-by-step target working flow, decision points, and authority boundaries>
+1. <Target flow, decision points, and authority boundaries>
 
 ### Behavior Specification & Acceptance Scenarios
 - **<Capability / Behavior Name>**:
-  - *Behavior & Rules*: <Observable outcomes, state transitions, permissions, failure semantics>
-  - *Concrete Scenarios*:
-    - **Scenario 1**: Given <context>, when <action/event>, then <observable outcome>.
-    - **Edge / Failure Case**: <Boundary condition and expected system response>.
+  - *Behavior & Rules*: <Observable outcomes, state transitions, permissions, error semantics>
+  - *Concrete Scenarios*: Given <context>, when <action>, then <observable outcome> (+ edge/failure cases)
 
 ### Solution Coverage
 | Proposal ID | Summary | Disposition | Rationale / Mapped Behavior |
 | :--- | :--- | :--- | :--- |
-| `PS-1` | <Original proposal> | `Fulfilled as proposed` / `Met via alternative` / `Adjusted or dropped` / `Deferred (Slice N / DT-*)` / `Unresolved` | <Why and where it is addressed> |
+| `PS-1` | <Original proposal> | `Fulfilled as proposed` / `Met via alternative` / `Adjusted or dropped` / `Deferred (Slice N / DT-*)` / `Unresolved` | <Why & where addressed> |
 
 ### Product Decisions
-- **Decision**: <Choice made> — *Alternatives considered*: <...> — *Rationale*: <...>
-- **Open Question** *(if any)*: <Unresolved choice and how to validate it or what deferral the user agreed to>
+- **Decision**: <Choice> — *Alternatives*: <...> — *Rationale*: <...>
+- **Open Question** *(if any)*: <Unresolved choice & agreed validation/deferral>
 
 ### Out of Scope
 - <Explicitly refused feature, edge case, legacy behavior, or later-slice capability>

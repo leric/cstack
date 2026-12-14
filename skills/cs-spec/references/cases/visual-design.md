@@ -8,7 +8,7 @@ Load this case **only** when establishing, rethinking, or rescuing visual aesthe
 
 **Do NOT load this case** on routine Brownfield feature additions inside a product whose visual system (`DESIGN.md` / Design Tokens) is already settled—inherit existing tokens via [`interactive-ux.md`](interactive-ux.md) so features stay visually cohesive instead of reinventing styles per PR.
 
-> **Why This Case Exists**: Left without explicit aesthetic direction, coding agents converge on **Visual AI Slop**—timid purple/indigo gradients on white/slate backgrounds, default `Inter`/`Roboto` typography with flat hierarchy, nested `rounded-xl shadow-sm` card-in-card clutter, ALL-CAPS eyebrow clichés, and random bouncy animations. Aesthetic tone and visual hierarchy are **What-level product decisions** that belong in `Spec` before code is written.
+> **Why This Case Exists**: Left without explicit aesthetic direction, coding agents converge on **Visual AI Slop**—timid purple/indigo gradients on white/slate backgrounds, default `Inter`/`Roboto` typography with flat hierarchy, nested `rounded-xl shadow-sm` card-in-card clutter, ALL-CAPS eyebrow clichés, and random bouncy animations. Aesthetic tone and visual hierarchy are **human-owned product decisions** (what the product should look and feel like) that belong in `Spec` before code is written.
 
 ---
 

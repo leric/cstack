@@ -32,7 +32,7 @@ Print this plan in conversation as a decision-focused alignment and execution gu
 |---|---|---|---|---|---|
 |  |  |  |  |  |  |
 
-- **Classification**: Use the concrete concern tags from the loaded CMP Case(s) (e.g., `entity-invariant`, `use-case-policy`, `port-contract`, `adapter-mechanism`, `delivery-mechanism`, `persistence-mechanism` for Clean Architecture; `viewmodel-domain-policy`, `interaction-state-machine`, `state-ownership-boundary`, `server-cache-adapter`, `ui-primitive-mechanism`, `route-feature-composition` for Frontend Architecture; plus `cross-end-seam`, `ownership-needed`, or `placement-review` when applicable).
+- **Classification**: Use the concrete concern tags from the loaded CMP Case(s) (e.g., `entity-invariant`, `use-case-policy`, `port-contract`, `adapter-mechanism`, `delivery-mechanism`, `persistence-mechanism` for Clean Architecture; `viewmodel-domain-policy`, `interaction-state-machine`, `state-ownership-boundary`, `server-cache-adapter`, `ui-primitive-mechanism`, `route-feature-composition` for Frontend Architecture; plus `cross-end-seam` for Backend↔Frontend contract/authority seams, `ownership-needed` when no canonical owner exists yet, or `placement-review` when current placement is unstable).
 - **CMP moves**: `Reduce`, `Relocate`, `Index`, `Check` (note Wrong-shape vs. Unindexed-closure trade-offs if non-obvious).
 
 ## 4. Boundaries, Cross-End Seam & Human Gates
