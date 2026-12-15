@@ -1,0 +1,4 @@
+interface:
+  display_name: "Airic Memory"
+  short_description: "Treat cross-agent memory like a Git codebase: plain docs, compact routing, refactoring, and fresh-eyes review"
+  default_prompt: "Use $airic-memory to design a simple Git-based memory repo and routing doc, update docs consistently after our work, refactor cluttered memory files, or challenge unverified assumptions."

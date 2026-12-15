@@ -1,0 +1,4 @@
+interface:
+  display_name: "Airic Skill Builder"
+  short_description: "Build, audit, and evolve execution-boundary Agent Skills through Reflective Bootstrapping"
+  default_prompt: "Use $airic-skill-builder to build a compact execution-boundary Agent Skill, audit an existing skill against the standard, or run post-task reflection to evolve a skill."
