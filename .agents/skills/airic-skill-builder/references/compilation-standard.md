@@ -36,7 +36,10 @@ Flat checklists degrade into floating abstractions or Goodhart-style literalism 
 - **The Deletion Test (with two explicit protections):** Walk through prose and ask: *If I delete this, does the agent's observable behavior actually change?* Cut **no-ops**, **sediment** (layered patches), and **redundancy** (rules duplicated across sibling skills). However, do **not** over-prune two high-leverage elements:
   1. **Compact output skeletons / factor checklists:** A short (~15–25 line) structural skeleton is often the highest-density way to specify *which factors must be considered* and stabilize cross-skill handoffs.
   2. **Proven current best practices:** Do not expect an agent to invent a better working procedure mid-task—keep proven practices that prevent real failure modes *today*, and leave improving or retiring them to **Evolve (Reflective Bootstrapping)** once evidence shows newer models no longer need them.
-- **Cold-Read & Organic Validation (anti-context-leakage):** Skills distilled right after an interactive discussion often inherit unspoken premises or newly coined shorthand from that chat. Check every non-public concept against a **cold reader**: could a capable agent with zero memory of the drafting conversation decode the goal, rationale, and boundary without guessing? If not, state the load-bearing distinction explicitly or cut the insider shorthand. When validating a skill live, test it in a **fresh session with an organic task prompt** (no meta cues like "follow this skill" or "eval") so drafting warmth and observer effects do not create false positives.
+- **Cold-Read & Organic Validation (anti-context-leakage):** Interactive drafting and review revisions leak chat context in two opposite ways—re-check against a **cold reader** with zero memory of the session (especially after incorporating review feedback):
+  1. **Unspoken premises / insider shorthand:** Could a cold reader decode every non-public term, rationale, and boundary without guessing? If not, state the load-bearing distinction explicitly or cut the shorthand.
+  2. **Phantom rebuttals (revision residue):** Does any negation or disclaimer merely argue against a discarded earlier draft or mid-chat correction that no longer exists in the text? Keep a "not X, do Y" contrast *only* when a fresh agent would otherwise default to X (a plausible shortcut or recurring mistake); if X only existed in an earlier draft, delete the rebuttal and state Y directly.
+  When validating a skill live, test it in a **fresh session with an organic task prompt** (no meta cues like "follow this skill" or "eval") so drafting warmth and observer effects do not create false positives.
 
 Before presenting any new or substantially revised skill, run **2–4 concrete contrasting situations**:
 
@@ -74,7 +77,7 @@ Keep review state and empirical maturity separate: **`drafted`** → **`accepted
 
 **Reject or revise any draft exhibiting:**
 - **Scripted thinking bloat:** Prescribes generic thinking steps for open discussion.
-- **Shared-context leakage:** Relies on terms, shorthand, or premises established in the drafting chat that turn hollow when read cold in an independent session.
+- **Shared-context leakage:** Relies on insider terms/premises from the drafting chat that turn hollow when read cold, or retains **phantom rebuttals** arguing against a discarded draft or chat correction rather than a mistake a fresh agent would actually make.
 - **Textbook duplication:** Restates public knowledge a capable foundation model already holds.
 - **Ceremony bloat:** Forces heavy templates on small local edits or re-asks settled decisions.
 - **Unattributed filler / premature runtime invention:** Papers over source gaps with generic advice or invents custom agent infrastructure when open `SKILL.md` + `references/` suffice.

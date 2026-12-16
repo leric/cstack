@@ -36,7 +36,7 @@ Compare at least **two lenses** before attributing a cause—never default to ap
 
 Never evolve a skill by appending warnings. Pick the smallest, cleanest governance action:
 
-- **`SHARPEN`** — Replace vague prose with a sharper causal distinction or contrasting rule.
+- **`SHARPEN`** — Replace vague or superseded prose directly with a sharper causal distinction (do not leave rebuttals arguing against the replaced wording).
 - **`RELOCATE`** — Move templates or rubrics out of `SKILL.md` into `references/`, or move project-local facts out of a reusable skill into workspace `AGENTS.md` / `architecture-map.md`.
 - **`NARROW`** — Attach explicit applicability conditions, skip rules, or non-goals to an overbroad rule.
 - **`PRUNE`** — Remove no-ops (paragraphs failing the **Deletion Test**), sediment/stale caveats, cross-skill redundancy, rules now enforced by deterministic tools/tests, or generic guidance absorbed by newer foundation models.

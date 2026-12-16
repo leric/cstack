@@ -38,7 +38,7 @@ When we delegate execution to coding agents, **the agent sits where plans meet r
 | Ambiguous goals & obsolete assumptions | **Domain Ontology**: Audits your codebase first, captures proposals faithfully (`PS-*`), and runs short dependency-ordered frontier grilling with concrete examples to nail down real domain rules & terminology. | **`/cs-explore`** |
 | Scope creep & muddy product models | **Product Specification**: Defines target workflows, human/software/agent responsibilities, on-demand UI cases (**Interactive UX** for usability + **Visual Design** for 0→1 aesthetics & anti-style-slop), concrete acceptance scenarios, `PS-*` Solution Coverage, and explicit `Out of Scope` guardrails before coding. | **`/cs-spec`** |
 | Compounding structural complexity | **CMP Build**: Pairs the universal CMP kernel with on-demand domain cases (**Clean Architecture** for backend, **Frontend Architecture** for interactive UI, plus **Cross-Boundary Seam** rules for full-stack tasks), gates only unresolved *What-level* decisions, and executes inside-out implementation & verification—with zero disposable design docs. | **`/cs-build`** |
-| Broken learning loop & in-branch structural drift | **Reflective Bootstrapping**: Examines friction in the live execution trace right after coding (`Missing Path`, `Boundary Bypass`, `Unowned Capability`), executes approved refactors, syncs discoveries with the human owner, and records handoff notes into the Change file without prematurely mutating trunk docs. | **`/cs-reflect`** |
+| Broken learning loop & in-branch structural drift | **Reflective Bootstrapping**: Examines friction in the live execution trace right after coding (`Missing Path`, `Boundary Bypass`, `Unowned Capability`), reports `Costly Compliance` (design followed, yet expensive) with its boundary history for you to judge, executes approved refactors, syncs discoveries with the human owner, and records handoff notes into the Change file without prematurely mutating trunk docs. | **`/cs-reflect`** |
 | Knowledge entropy & append-only doc rot | **Diff-Verified Knowledge Governance (Local GC)**: Statelessly reconciles the Change file against the final `git diff` at merge time to curate Living Knowledge via **`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE`** (+ confirm-first reminders) strictly within the touched slice, routes deferred refactors, and closes out completed Change files (unlisting them from `Active Changes` while retaining the dated decision log). | **`/cs-merge`** |
 
 ---
@@ -73,7 +73,7 @@ Or copy `skills/` directly into your agent's configuration directory.
 | **`/cs-explore`** | Starting a fuzzy requirement, unfamiliar domain, legacy overhaul, or user-proposed solution | Code-grounded reconnaissance + dependency-ordered frontier grilling + concrete examples → Sections 1–2 of `.cstack/changes/YYYYMMDD-<change-slug>.md` (Problem, `PS-*` proposals, Domain Delta) |
 | **`/cs-spec`** | Ready to design how the product should work or look (or handling a small Brownfield feature directly) | Product model, role division, on-demand `interactive-ux` / `visual-design` specs, `PS-*` Solution Coverage, and `Out of Scope` guardrails → Section 3 of the same Change file *(upgrades on demand to a multi-slice directory if too big for one build)* |
 | **`/cs-build`** | Ready to architect, implement & verify non-trivial code | Conversational Quick or Full CMP plan using on-demand domain cases (`clean-architecture`, `frontend-architecture`, or both with Cross-Boundary Seam) → pauses **only** on unresolved *What-level* gates, otherwise builds & verifies inside-out directly |
-| **`/cs-reflect`** | Immediately after finishing a non-trivial implementation (while the live trace is still in context) | CMP friction diagnosis (`Missing Path` / `Boundary Bypass` / `Unowned Capability`) + `[R-*]` Refactor Proposals (executed in-branch once you approve, or deferred) + human sync + Section 4 (`Reflection & Merge Handoff`) written to the Change file |
+| **`/cs-reflect`** | Immediately after finishing a non-trivial implementation (while the live trace is still in context) | CMP friction diagnosis (`Missing Path` / `Boundary Bypass` / `Unowned Capability`) + `[R-*]` Refactor Proposals (executed in-branch once you approve, or deferred) + `[F-*]` `Costly Compliance` observations with boundary history + human sync + Section 4 (`Reflection & Merge Handoff`) written to the Change file |
 | **`/cs-merge`** | When ready to merge / land the change (works statelessly even in a fresh session) | Diff-verified Touched-Slice Local GC (`ADD` / `RESOLVE` / `COMPRESS` / `PRUNE` + confirm-first advisories) on Living Knowledge, explicit routing for any deferred refactors/topics, and lifecycle closeout (unlisted from `index.md`, retained as a dated decision log) |
 
 ---
@@ -108,6 +108,7 @@ Or copy `skills/` directly into your agent's configuration directory.
    ```
    - Run right after implementation while the execution trace is still hot.
    - Surfaces routing friction (`Missing Path`), shortcuts (`Boundary Bypass`), and ownership gaps (`Unowned Capability`), syncs unexpected practice discoveries with you, executes approved `[R-*]` refactors in-branch (or marks them `defer-to-followup` to avoid PR scope creep), and records `Section 4 (Reflection & Merge Handoff)` into the Change file without prematurely touching trunk docs.
+   - Reports `Costly Compliance`: places where the design was followed and following it was the expensive part. Each report comes with earlier observations on the same boundary from `.cstack/boundary-history.md`, and you decide `noise`, `watch`, or `redesign`. The agent supplies the memory; whether it adds up to architectural drift is your call.
 
 5. **Govern Living Knowledge & close out (`/cs-merge`)**
    ```text
@@ -141,6 +142,7 @@ You do **not** have to run all five skills every time:
 │   └── YYYYMMDD-<topic-slug>/           # Optional (upgraded on demand by /cs-spec), e.g. 20261202-billing-overhaul/
 │       ├── overview.md                  #   Shared Sections 1–2, master PS-*/DT-* ledger & thin Slice Map
 │       └── 01-<slice-slug>.md           #   Active just-in-time slice spec + Section 4, e.g. 01-invoice-lifecycle.md (retained once merged)
+├── boundary-history.md                  # Append-only per-boundary observations (written by /cs-reflect, never cleared)
 └── friction.log                         # Optional side-band log (consumed by /cs-reflect, cleared on closeout)
 ```
 
